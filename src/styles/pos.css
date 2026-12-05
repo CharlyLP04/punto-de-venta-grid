@@ -1094,14 +1094,16 @@
   }
 
   .kiosk-wordmark > span {
-    display: flex;
-    flex-direction: column;
+    display: block;
     font-size: 16px;
     font-weight: 800;
-    line-height: 1.1;
+    line-height: 1.15;
+    white-space: nowrap;
   }
 
   .kiosk-wordmark small {
+    display: block;
+    margin-top: 2px;
     font-size: 12px;
     font-weight: 600;
     color: var(--text-secondary);
@@ -1140,12 +1142,16 @@
   .mario-login-hero {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: center;
     gap: 18px;
     padding: 28px;
     border-radius: 20px;
     background: var(--bg-surface);
     border: 1px solid var(--border-subtle);
+  }
+
+  .kiosk-body .mario-login-hero {
+    justify-content: space-between;
   }
 
   .login-character {
@@ -1372,35 +1378,83 @@
     border-top: 1px solid var(--border-subtle);
     display: flex;
     justify-content: space-between;
+    align-items: center;
     flex-wrap: wrap;
     gap: 8px;
     font-size: 12px;
     color: var(--text-secondary);
   }
 
-  .input-mode-picker {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 6px;
-  }
-
-  .input-mode-picker button {
+  .kiosk-footer > span {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 8px 12px;
-    border-radius: 10px;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .input-mode-picker {
+    display: block;
+    border: 0;
+    padding: 0;
+    margin: 8px 0 0;
+    width: 100%;
+  }
+
+  .input-mode-picker legend {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 8px;
+  }
+
+  .input-mode-picker > div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .input-mode-picker label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
     border: 1px solid var(--border-subtle);
-    background: var(--bg-surface);
-    font-size: 13px;
+    background: var(--bg-surface-elevated);
+    cursor: pointer;
+    font-size: 13.5px;
     font-weight: 600;
   }
 
-  .input-mode-picker button.active,
-  .input-mode-picker button[aria-pressed="true"] {
+  .input-mode-picker label.selected {
     border-color: var(--action);
     background: var(--action-soft);
+  }
+
+  .input-mode-picker label input[type="radio"] {
+    margin: 0;
+    flex-shrink: 0;
+  }
+
+  .input-mode-picker label > span {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .input-mode-picker label small {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+
+  .input-mode-picker > p {
+    margin-top: 8px;
+    font-size: 12.5px;
+    color: var(--text-secondary);
   }
 
   .sound-switch {
@@ -3203,18 +3257,162 @@
     font-size: 12px;
   }
 
-  .admin-grid,
-  .settings-grid {
+  .admin-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
     gap: 16px;
+    align-items: start;
+  }
+
+  .users-workspace {
+    margin: 14px 24px 24px;
+  }
+
+  .users-workspace form.panel h2 {
+    margin-bottom: 12px;
+  }
+
+  .users-workspace form.panel > button.primary {
+    margin-top: 12px;
+  }
+
+  .settings-grid.device-settings {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+
+  .device-settings .panel {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .device-settings .panel form {
+    width: 100%;
+    margin-top: 6px;
+  }
+
+  .device-settings .panel.feedback-settings {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
   }
 
   .device-settings,
   .backup-center-hub,
   .fiscal-panel,
-  .audit-trail {
+  .audit-trail,
+  .workspace > .network-settings {
     margin: 14px 24px 24px;
+  }
+
+  .backup-center-hub {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .backup-meta-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .directory-code {
+    display: block;
+    margin-top: 4px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--bg-surface-elevated);
+    font-size: 12px;
+    word-break: break-all;
+  }
+
+  .report-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin: 12px 0 6px;
+  }
+
+  .audit-trail {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .audit-event {
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    background: var(--bg-surface-elevated);
+    overflow: hidden;
+  }
+
+  .audit-event > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding: 11px 14px;
+    cursor: pointer;
+    font-size: 13.5px;
+  }
+
+  .audit-event > summary > strong {
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .audit-event > summary > span {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+  }
+
+  .audit-description {
+    padding: 10px 14px 14px;
+    border-top: 1px solid var(--border-subtle);
+    display: grid;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .fiscal-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .fiscal-sandbox {
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--warn-bg);
+    color: var(--warn-ink);
+    border: 1px solid color-mix(in srgb, var(--store-warning) 35%, transparent);
+    font-size: 13px;
+  }
+
+  .fiscal-preview {
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--bg-surface-elevated);
+    border: 1px solid var(--border-subtle);
+    font-size: 12px;
+    overflow-x: auto;
+    max-height: 260px;
+  }
+
+  .fiscal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
   }
 
   .feedback-settings {
@@ -3273,6 +3471,13 @@
     margin: 12px 0;
   }
 
+  .permission-grid legend {
+    padding: 0 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+
   .permission-grid label {
     display: flex;
     align-items: flex-start;
@@ -3317,11 +3522,53 @@
   }
 
   .network-settings {
-    padding: 12px 16px;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
   }
 
   .network-settings > summary {
     cursor: pointer;
+    font-weight: 700;
+    font-size: 14.5px;
+  }
+
+  .network-settings form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    max-width: 480px;
+    width: 100%;
+    margin-top: 4px;
+  }
+
+  .network-settings form .field {
+    width: 100%;
+    margin-bottom: 4px;
+  }
+
+  :where(.network-settings, .fiscal-panel, .order-detail, .supplier-editor) button:not(.primary):not(.light):not(.ghost):not(.icon-button) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 38px;
+    padding: 7px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface-elevated);
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  :where(.network-settings, .fiscal-panel, .order-detail, .supplier-editor) form button[type="submit"]:not(.light),
+  :where(.network-settings, .fiscal-panel) form > button:not(.light):not([type="button"]) {
+    background: var(--action);
+    color: var(--action-ink);
+    border-color: transparent;
     font-weight: 700;
   }
 
@@ -3653,6 +3900,8 @@
 
     .checkout-layout,
     .store-settings,
+    .settings-grid.device-settings,
+    .input-mode-picker > div,
     .kiosk-body {
       grid-template-columns: 1fr;
     }

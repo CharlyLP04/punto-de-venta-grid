@@ -20,8 +20,11 @@ async function login(page:Page,permissions:string[]|null=null,theme='light',mode
       w.auditCalls.push({command,args});
       if(command==='auth_status')return {setup:false,profiles:[{...user,username:'test'}]};
       if(command==='login')return {token:'test',user,idleMinutes:15};
-      if(command==='backup_center')return {error:''};
+      if(command==='backup_center')return {error:'',files:[],directory:'C:\\Respaldos',hours:'24',keep:'0',last:'0'};
       if(command==='sale_history')return {entries:[],total:0,page:0,cashiers:[]};
+      if(command==='users_list')return {users:[{id:1,username:'charly',name:'Charlydev',role:'owner',permissions:'[]',enabled:1,discount_limit:0}]};
+      if(command==='network_registers')return [];
+      if(command==='management'&&args.section==='audit')return {events:[{id:1,event:JSON.stringify({type:'customize',operation:{type:'customize'},actor_name:'Charlydev'}),created:new Date().toISOString(),user:'charly'},{id:2,event:JSON.stringify({type:'login.success',actor_name:'Charlydev'}),created:new Date().toISOString(),user:'charly'}]};
       if(command==='advanced_list')return {rows:[{id:1,product:1,name:'Producto 0',code:'LOTE-1',expires:'2026-12-10',quantity:5000,unit:'pieza',days:5}]};
       if(command==='filtered_report')return {top:[{name:'Producto 0',unit:'pieza',quantity:2000,total:4600}],revenue:4600,cost:2400,losses:0,missing:0,sales:1,refunds:0,entries:[],cashiers:[{id:1,name:'Prueba'}],hours:[{hour:'10',tickets:1}],methods:[{name:'Efectivo',tickets:1,received:4600}]};
       if(command==='catalog_preview')return {items:[{code:'IMPORT01',name:'Importado',category:'Abarrotes',unit:'pieza',price:2500,cost:null}],report:{created:1,updated:0,skipped:0,errors:new TextDecoder().decode(new Uint8Array(args.bytes)).includes('BAD')?[{row:2,message:'Código repetido en el archivo'}]:[]}};
@@ -175,8 +178,9 @@ test('CFDI: revisión y credenciales de prueba antes del envío',async({page})=>
  await expect(page.getByRole('status').filter({hasText:'Facturama confirmó el comprobante de prueba.'})).toBeVisible();
 });
 
-test('pantalla de acceso limpia: monograma de iniciales, sin elementos arcade y multicaja no invasiva',async({page})=>{
+test('pantalla de acceso limpia: monograma de iniciales, sin elementos arcade y multicaja no invasiva',async({page},testInfo)=>{
  await page.addInitScript(()=>{
+  localStorage.setItem('grid_kiosk_theme','dark');
   const w=window as any;
   w.isTauri=true;
   w.__TAURI_INTERNALS__={invoke:async(command:string,args:any)=>{
@@ -194,6 +198,8 @@ test('pantalla de acceso limpia: monograma de iniciales, sin elementos arcade y 
  const multicaja=page.locator('.kiosk-network-wrapper .network-settings');
  await expect(multicaja).toBeVisible();
  await expect(multicaja).not.toHaveAttribute('open');
+ await page.waitForTimeout(200);
+ await page.screenshot({path:testInfo.outputPath('login-dark.png')});
 });
 
 test('clientes: archivar y reactivar solo para administrador sin perder historial',async({page},testInfo)=>{
@@ -273,4 +279,24 @@ test('cobro en efectivo y diálogo de corte Z',async({page},testInfo)=>{
   await expect(page.getByRole('heading',{name:'Apariencia de la caja'})).toBeVisible();
   await page.waitForTimeout(250);
   await page.screenshot({path:testInfo.outputPath('personalizar-dark.png')});
+
+  await page.getByRole('button',{name:'Equipo y permisos'}).click();
+  await expect(page.getByRole('heading',{name:'Equipo de la tienda'})).toBeVisible();
+  await page.waitForTimeout(200);
+  await page.screenshot({path:testInfo.outputPath('equipo-dark.png')});
+
+  await page.getByRole('button',{name:'Dispositivos y sonido'}).click();
+  await expect(page.getByRole('heading',{name:'Modo de uso'})).toBeVisible();
+  await page.waitForTimeout(200);
+  await page.screenshot({path:testInfo.outputPath('dispositivos-dark.png')});
+
+  await page.getByRole('button',{name:'Bitácora'}).click();
+  await expect(page.getByRole('heading',{name:'Qué pasó en tu tienda'})).toBeVisible();
+  await page.waitForTimeout(200);
+  await page.screenshot({path:testInfo.outputPath('bitacora-dark.png')});
+
+  await page.getByRole('button',{name:'Multicaja'}).click();
+  await expect(page.getByRole('heading',{name:'Red local y terminales Multicaja'})).toBeVisible();
+  await page.waitForTimeout(200);
+  await page.screenshot({path:testInfo.outputPath('multicaja-dark.png')});
 });
