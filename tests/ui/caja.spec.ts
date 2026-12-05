@@ -259,4 +259,24 @@ test('cobro en efectivo, captura de productos y diálogo de corte Z',async({page
   await page.getByRole('navigation',{name:'Áreas principales'}).getByRole('button',{name:'Productos',exact:true}).click();
   await page.waitForTimeout(350);
   await page.screenshot({path:testInfo.outputPath('productos.png')});
+
+  // Verificación visual en modo oscuro: ticket, clientes y personalizar
+  await page.getByRole('switch',{name:/Modo .* activo/}).click();
+  await page.getByRole('navigation',{name:'Áreas principales'}).getByRole('button',{name:'Caja',exact:true}).click();
+  await page.locator('.sale-product-card').first().click();
+  const ticketLineEnd=page.locator('.ticket-lines .line .line-end').first();
+  await expect(ticketLineEnd).toBeVisible();
+  await ticketLineEnd.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(250);
+  await page.screenshot({path:testInfo.outputPath('ticket-dark.png')});
+
+  await page.getByRole('navigation',{name:'Áreas principales'}).getByRole('button',{name:'Clientes',exact:true}).click();
+  await expect(page.locator('.customer')).toHaveCount(2);
+  await page.waitForTimeout(250);
+  await page.screenshot({path:testInfo.outputPath('clientes-dark.png')});
+
+  await page.getByRole('navigation',{name:'Áreas principales'}).getByRole('button',{name:'Administración',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Apariencia de la caja'})).toBeVisible();
+  await page.waitForTimeout(250);
+  await page.screenshot({path:testInfo.outputPath('personalizar-dark.png')});
 });

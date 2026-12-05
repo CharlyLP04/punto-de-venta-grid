@@ -10181,6 +10181,12 @@ html.store-ui .shell .customer-workspace .customer > button.light {
   justify-content: center;
 }
 
+html.store-ui .shell .customer-workspace .customer > small + button.light {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 6px 14px;
+}
+
 html.store-ui .shell .customer-workspace .customer > details,
 html.store-ui .shell .customer-workspace .customer > .customer-history {
   flex: 1 0 100%;

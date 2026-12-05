@@ -4547,11 +4547,20 @@ html.store-ui[data-input-mode=touch] .shell .sale-product-card .sale-product-nam
 .store-ui .shell .ticket-lines .line>.line-end {
   grid-column: 2;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: row;
+  flex-wrap: nowrap;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
+  width: 100%;
+  margin-top: 4px;
   min-width: 0;
+}
+
+.store-ui .shell .ticket-lines .line>.line-end b {
+  margin-left: auto;
+  font-size: 14px;
+  color: var(--text-primary);
 }
 
 html.store-ui[data-input-mode=touch] :is(.shell,.retail-dialog,.store-login) :is(.theme-toggle,.quick-mute,.search-clear) {
@@ -4906,16 +4915,40 @@ html.store-ui[data-input-mode=touch] .shell :is(.receipt-tr,.receipt-thead) {
   display: block;
   width: 100%;
   max-width: 100%;
-  height: 10px;
+  height: 8px;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  appearance: none;
+  -webkit-appearance: none;
+  background: color-mix(in srgb, var(--text-secondary) 28%, transparent);
   accent-color: var(--store-green);
+}
+
+.store-ui .shell .customer-workspace .credit-meter progress::-webkit-progress-bar {
+  background: color-mix(in srgb, var(--text-secondary) 28%, transparent);
+  border-radius: 999px;
+}
+
+.store-ui .shell .customer-workspace .credit-meter progress::-webkit-progress-value {
+  background: var(--store-green);
+  border-radius: 999px;
 }
 
 .store-ui .shell .customer-workspace .credit-meter.warning progress {
   accent-color: var(--store-warning);
 }
 
+.store-ui .shell .customer-workspace .credit-meter.warning progress::-webkit-progress-value {
+  background: var(--store-warning);
+}
+
 .store-ui .shell .customer-workspace .credit-meter.danger progress {
   accent-color: var(--store-danger);
+}
+
+.store-ui .shell .customer-workspace .credit-meter.danger progress::-webkit-progress-value {
+  background: var(--store-danger);
 }
 
 .store-ui .shell .customer-workspace .customer details {
@@ -6181,7 +6214,7 @@ html.store-ui[data-input-mode=touch] .shell .users-workspace input[type=checkbox
 
 .store-ui .shell .store-settings .settings-section>header>svg {
   flex: none;
-  color: var(--store-blue);
+  color: var(--action-ink);
 }
 
 .store-ui .shell .store-settings .form-pair {
