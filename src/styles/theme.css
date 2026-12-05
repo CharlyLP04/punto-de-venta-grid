@@ -1,0 +1,291 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-elevated: var(--bg-surface-elevated);
+  --color-ink: var(--text-primary);
+  --color-muted: var(--text-secondary);
+  --color-border: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+  --color-action: var(--action);
+  --color-action-ink: var(--action-ink);
+  --color-action-soft: var(--action-soft);
+  --color-price: var(--price-ink);
+  --color-success: var(--store-green);
+  --color-warning: var(--store-warning);
+  --color-danger: var(--store-danger);
+  --font-sans: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+/* ==========================================================================
+   Semantic Color Tokens (Light & Dark WCAG 2.1 AA >= 4.5:1)
+   ========================================================================== */
+
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg-canvas: #f3f6f8;
+  --bg-surface: #ffffff;
+  --bg-surface-elevated: #e9eff4;
+  --bg-input: #ffffff;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --border-subtle: #d4dde6;
+  --border-strong: #9fb0c2;
+
+  --action: #047857;
+  --action-ink: #ffffff;
+  --action-soft: #d1fae5;
+  --focus: #047857;
+
+  --store-blue: #1d4ed8;
+  --store-blue-soft: #dbeafe;
+  --store-green: #15803d;
+  --store-warning: #b45309;
+  --store-danger: #b91c1c;
+
+  --accent-emerald: #047857;
+  --accent-gold: #b45309;
+  --accent-red: #b91c1c;
+  --accent-blue: #1d4ed8;
+
+  --price-ink: #92400e;
+  --stock-bg: #dcfce7;
+  --stock-ink: #14532d;
+  --warn-bg: #fef3c7;
+  --warn-ink: #92400e;
+  --danger-bg: #fee2e2;
+  --danger-ink: #991b1b;
+
+  --surface: var(--bg-surface);
+  --muted: var(--text-secondary);
+  --line: var(--border-subtle);
+  --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+  --character: var(--action);
+  --character-ink: var(--action-ink);
+  --character-soft: var(--action-soft);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-canvas: #0b1117;
+  --bg-surface: #131b24;
+  --bg-surface-elevated: #1c2733;
+  --bg-input: #0d151e;
+  --text-primary: #f1f5f9;
+  --text-secondary: #a6b5c6;
+  --border-subtle: #283546;
+  --border-strong: #41556c;
+
+  --action: #047857;
+  --action-ink: #ffffff;
+  --action-soft: rgba(16, 185, 129, 0.18);
+  --focus: #34d399;
+
+  --store-blue: #60a5fa;
+  --store-blue-soft: rgba(59, 130, 246, 0.2);
+  --store-green: #34d399;
+  --store-warning: #fbbf24;
+  --store-danger: #f87171;
+
+  --accent-emerald: #34d399;
+  --accent-gold: #fbbf24;
+  --accent-red: #f87171;
+  --accent-blue: #60a5fa;
+
+  --price-ink: #fbbf24;
+  --stock-bg: #123724;
+  --stock-ink: #bbf7d0;
+  --warn-bg: #3b280c;
+  --warn-ink: #fde68a;
+  --danger-bg: #451a1d;
+  --danger-ink: #fecaca;
+
+  --surface: var(--bg-surface);
+  --muted: var(--text-secondary);
+  --line: var(--border-subtle);
+  --shadow: 0 18px 42px rgba(0, 0, 0, 0.4);
+  --character: var(--action);
+  --character-ink: var(--action-ink);
+  --character-soft: var(--action-soft);
+}
+
+/* Accent palettes (high contrast in both light & dark) */
+.shell[data-accent="emerald"] {
+  --action: #047857;
+  --action-ink: #ffffff;
+  --action-soft: rgba(4, 120, 87, 0.16);
+}
+
+.shell[data-accent="slate"] {
+  --action: #334155;
+  --action-ink: #ffffff;
+  --action-soft: rgba(71, 85, 105, 0.18);
+}
+
+.shell[data-accent="green"] {
+  --action: #15803d;
+  --action-ink: #ffffff;
+  --action-soft: rgba(21, 128, 61, 0.16);
+}
+
+.shell[data-accent="blue"] {
+  --action: #1d4ed8;
+  --action-ink: #ffffff;
+  --action-soft: rgba(29, 78, 216, 0.18);
+}
+
+.shell[data-accent="rose"],
+.shell[data-accent="coral"] {
+  --action: #be123c;
+  --action-ink: #ffffff;
+  --action-soft: rgba(190, 18, 60, 0.18);
+}
+
+.shell[data-accent="gold"] {
+  --action: #b45309;
+  --action-ink: #ffffff;
+  --action-soft: rgba(180, 83, 9, 0.18);
+}
+
+.shell[data-accent="classic"] {
+  --action: #174e75;
+  --action-ink: #ffffff;
+  --action-soft: rgba(23, 78, 117, 0.18);
+}
+
+:root[data-theme="dark"] .shell[data-accent="slate"] {
+  --action: #475569;
+}
+
+:root[data-theme="dark"] .shell[data-accent="gold"] {
+  --action: #f59e0b;
+  --action-ink: #111827;
+  --action-soft: rgba(245, 158, 11, 0.2);
+}
+
+/* ==========================================================================
+   Brand Badges & Category Symbols
+   ========================================================================== */
+
+.brand-cola { --badge-bg: #f8e7e1; --badge-border: #eac6b9; --badge-ink: #8f2d21; }
+.brand-sabritas { --badge-bg: #f9edc4; --badge-border: #e8d59a; --badge-ink: #7c3820; }
+.brand-bimbo { --badge-bg: #e8eefa; --badge-border: #cdd8ec; --badge-ink: #244575; }
+.brand-lala { --badge-bg: #e5eef9; --badge-border: #c5d7ed; --badge-ink: #20497c; }
+.brand-marinela { --badge-bg: #e7edfa; --badge-border: #c7d3ed; --badge-ink: #2d4980; }
+.brand-valle { --badge-bg: #e9efdf; --badge-border: #d0ddbc; --badge-ink: #415827; }
+.brand-doritos { --badge-bg: #f6e8dd; --badge-border: #e5cbb6; --badge-ink: #8c3d19; }
+.brand-nutrioli { --badge-bg: #edf1d9; --badge-border: #d8dfb9; --badge-ink: #4b5d22; }
+.brand-takis { --badge-bg: #fae8f7; --badge-border: #ecc6e6; --badge-ink: #6e1a65; }
+.brand-gamesa { --badge-bg: #faece8; --badge-border: #eccac1; --badge-ink: #8f2e1b; }
+.brand-alpura { --badge-bg: #e6f0fa; --badge-border: #c9dbef; --badge-ink: #1e4b82; }
+.brand-fud { --badge-bg: #fdebe8; --badge-border: #f3c8c1; --badge-ink: #922819; }
+.brand-jarritos { --badge-bg: #fdf2e3; --badge-border: #f4d7b7; --badge-ink: #964711; }
+.brand-penafiel { --badge-bg: #e4f2f9; --badge-border: #c5e2ef; --badge-ink: #185575; }
+.brand-costena { --badge-bg: #fdf5d8; --badge-border: #ebdca9; --badge-ink: #74560d; }
+.brand-mccormick { --badge-bg: #fdf6df; --badge-border: #edd9a7; --badge-ink: #70540e; }
+.brand-moderna { --badge-bg: #fbf0db; --badge-border: #eed5a8; --badge-ink: #825314; }
+.brand-cloralex { --badge-bg: #e5f6ee; --badge-border: #c5ebd7; --badge-ink: #1b6044; }
+.brand-zote { --badge-bg: #fae9ee; --badge-border: #f1c9d5; --badge-ink: #8b264b; }
+.brand-jugos { --badge-bg: #fdf0e2; --badge-border: #f3d4b6; --badge-ink: #964912; }
+.brand-corona { --badge-bg: #fbf2d9; --badge-border: #ebdbac; --badge-ink: #1d325c; }
+.brand-papel { --badge-bg: #f0f6fa; --badge-border: #d4e5f0; --badge-ink: #305b75; }
+.brand-skarch { --badge-bg: #e3f5fb; --badge-border: #bee5f3; --badge-ink: #145870; }
+.brand-arizona { --badge-bg: #e6f6ee; --badge-border: #c3e9d6; --badge-ink: #1c5a44; }
+.brand-pepsi { --badge-bg: #e6effa; --badge-border: #c6dbf4; --badge-ink: #164182; }
+.brand-redcola { --badge-bg: #fae8e6; --badge-border: #f3c7c2; --badge-ink: #8e2119; }
+.brand-danone { --badge-bg: #e8f4fd; --badge-border: #cbe5f9; --badge-ink: #195185; }
+.brand-tiarosa { --badge-bg: #fde8f0; --badge-border: #f8c5d8; --badge-ink: #841e49; }
+.brand-electrolit { --badge-bg: #e5f0fc; --badge-border: #c2dbf7; --badge-ink: #17447c; }
+.brand-suerox { --badge-bg: #f1e8fb; --badge-border: #ddcbf6; --badge-ink: #552686; }
+.brand-nestle { --badge-bg: #fbf2e5; --badge-border: #eed7b8; --badge-ink: #724414; }
+.brand-botanas-local { --badge-bg: #fdf0e0; --badge-border: #f6d8b2; --badge-ink: #8f490c; }
+.brand-tabaco { --badge-bg: #eeebe6; --badge-border: #d9d3cb; --badge-ink: #4a4238; }
+.brand-farmacia { --badge-bg: #e6f6f2; --badge-border: #c4ede0; --badge-ink: #195b47; }
+.brand-mascotas { --badge-bg: #f8efe5; --badge-border: #ebd7bd; --badge-ink: #74441a; }
+.brand-boing { --badge-bg: #fef0e3; --badge-border: #fbd4b6; --badge-ink: #9a490e; }
+
+.symbol-bread { --symbol-bg: #f5e9c5; --symbol-border: #e4d6ae; --symbol-ink: #7c5e2d; }
+.symbol-dairy { --symbol-bg: #e5e7f6; --symbol-border: #d0d5ec; --symbol-ink: #4f5788; }
+.symbol-bulk { --symbol-bg: #e8eddc; --symbol-border: #d3ddbe; --symbol-ink: #57683e; }
+.symbol-pantry { --symbol-bg: #eee8da; --symbol-border: #ded5c3; --symbol-ink: #6f5f43; }
+
+/* ==========================================================================
+   Base Reset & Strict Keyboard-Only Focus Rings
+   ========================================================================== */
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    margin: 0;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.45;
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    font-variant-numeric: tabular-nums;
+  }
+
+  h1, h2, h3, h4, p {
+    margin: 0;
+  }
+
+  h1, h2, h3 {
+    color: var(--text-primary);
+    text-wrap: balance;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+    border: 0;
+    background: transparent;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  input[type="radio"],
+  input[type="checkbox"] {
+    accent-color: var(--action);
+  }
+
+  /* Focus ring shown ONLY on keyboard navigation — never sticky on mouse click */
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  svg {
+    flex-shrink: 0;
+    vertical-align: middle;
+  }
+}
