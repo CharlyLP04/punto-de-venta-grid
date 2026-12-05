@@ -145,7 +145,7 @@ enum Action {
     Product { id: Option<i64>, code: String, name: String, category: String, price: i64, cost: Option<i64>, unit: String, #[serde(default)] icon: Option<String> },
     Restock { product: i64, quantity: i64, note: String },
     Customer { name: String, phone: String, limit: i64, #[serde(default)] id:Option<i64>, #[serde(default)] email:String, #[serde(default)] address:String, #[serde(default)] credit_enabled:Option<bool> },
-    DeleteCustomer { id: i64 },
+    ArchiveCustomer { id: i64, enabled: bool },
     Repay { customer: i64, amount: i64 },
     Movement { amount: i64, note: String },
     Open { amount: i64 },
@@ -166,7 +166,7 @@ pub(crate) fn mutate_service(store:&Store, session_token:String, request_id:Stri
     Uuid::parse_str(&request_id).map_err(err)?;
     let permission=match &action {
         Action::Common{..}|Action::Cart{..}|Action::Remove{..}=>"sales.create",Action::Product{..}=>"products.edit",Action::Restock{..}=>"inventory.manage",
-        Action::Customer{..}|Action::DeleteCustomer{..}=>"customers.manage",Action::Repay{..}=>"credit.repay",Action::Movement{..}=>"cash.move",
+        Action::Customer{..}|Action::ArchiveCustomer{..}=>"customers.manage",Action::Repay{..}=>"credit.repay",Action::Movement{..}=>"cash.move",
         Action::Open{..}=>"shifts.open",Action::Close{..}=>"shifts.close",Action::Settings{..}=>"settings.manage",Action::Preferences{..}=>""
     };
     let audit = serde_json::to_string(&action).map_err(err)?;
@@ -253,14 +253,11 @@ pub(crate) fn mutate_service(store:&Store, session_token:String, request_id:Stri
                 if tx.execute("UPDATE customers SET name=?,phone=?,credit_limit=?,email=?,address=?,credit_enabled=? WHERE id=? AND balance<=?",params![name.trim(),phone,limit,email,address,credit_enabled.unwrap_or(true),id,limit]).map_err(err)?!=1{return Err("Cliente inexistente o límite inferior a su saldo pendiente".into());}
             }else{tx.execute("INSERT INTO customers(name,phone,credit_limit,email,address,credit_enabled) VALUES(?,?,?,?,?,?)",params![name.trim(),phone,limit,email,address,credit_enabled.unwrap_or(true)]).map_err(err)?;}
         },
-        Action::DeleteCustomer { id } => {
-            if actor.role != "owner" { return Err("Solo el administrador puede borrar clientes".into()); }
+        Action::ArchiveCustomer { id, enabled } => {
+            if actor.role != "owner" { return Err("Solo el administrador puede archivar o reactivar clientes".into()); }
             let balance: i64 = tx.query_row("SELECT balance FROM customers WHERE id=?", [id], |r| r.get(0)).map_err(|_| "Cliente inexistente".to_string())?;
-            if balance != 0 { return Err("No se puede borrar un cliente con saldo pendiente. Liquida su saldo primero.".into()); }
-            tx.execute("UPDATE sales SET customer_id=NULL WHERE customer_id=?", [id]).map_err(err)?;
-            tx.execute("DELETE FROM ledger WHERE customer=?", [id]).map_err(err)?;
-            tx.execute("DELETE FROM repayment_receipts WHERE customer=?", [id]).map_err(err)?;
-            if tx.execute("DELETE FROM customers WHERE id=?", [id]).map_err(err)? != 1 { return Err("Cliente inexistente".into()); }
+            if !enabled && balance != 0 { return Err("No se puede archivar un cliente con saldo pendiente. Liquida su saldo primero.".into()); }
+            if tx.execute("UPDATE customers SET enabled=? WHERE id=?", params![enabled, id]).map_err(err)? != 1 { return Err("Cliente inexistente".into()); }
         },
         Action::Repay { customer, amount } => {
             positive(amount)?;
@@ -360,7 +357,67 @@ fn open_whatsapp(store:State<Store>,session_token:String,phone:String,message:St
     {let _=url;Err("Esta acción está disponible en la aplicación de Windows".into())}
 }
 
+#[derive(Debug, PartialEq)]
+struct UpgradeSnapshot {
+    products: i64,
+    customers: i64,
+    customer_balance: i64,
+    sales: i64,
+    ledger: i64,
+    repayments: i64,
+    open_shifts: i64,
+}
+
+fn read_upgrade_snapshot(db: &Connection) -> UpgradeSnapshot {
+    let q = |sql: &str| -> i64 { db.query_row(sql, [], |r| r.get(0)).unwrap_or(0) };
+    UpgradeSnapshot {
+        products: q("SELECT count(*) FROM products"),
+        customers: q("SELECT count(*) FROM customers"),
+        customer_balance: q("SELECT coalesce(sum(balance),0) FROM customers"),
+        sales: q("SELECT count(*) FROM sales"),
+        ledger: q("SELECT count(*) FROM ledger"),
+        repayments: q("SELECT count(*) FROM repayment_receipts"),
+        open_shifts: q("SELECT count(*) FROM shifts WHERE closed IS NULL"),
+    }
+}
+
+fn verify_db_upgrade(path: &std::path::Path) -> Result<()> {
+    if !path.is_file() {
+        return Err(format!("No se encontró la base de datos: {}", path.display()));
+    }
+    let mut db = Connection::open(path).map_err(err)?;
+    let before = read_upgrade_snapshot(&db);
+    initialize(&mut db)?;
+    let integrity: String = db.query_row("PRAGMA integrity_check", [], |r| r.get(0)).map_err(err)?;
+    if integrity.to_lowercase() != "ok" {
+        return Err(format!("Fallo PRAGMA integrity_check: {}", integrity));
+    }
+    let after = read_upgrade_snapshot(&db);
+    if after.products < before.products || after.customers < before.customers || after.customer_balance != before.customer_balance || after.sales < before.sales || after.ledger < before.ledger || after.repayments < before.repayments || after.open_shifts != before.open_shifts {
+        return Err(format!("Discrepancia tras migrar: antes={:?} después={:?}", before, after));
+    }
+    println!(
+        "VERIFICACION_OK integrity={} products={}->{} customers={}->{} balance_cents={}->{} sales={}->{} ledger={}->{} repayments={}->{} open_shifts={}->{}",
+        integrity, before.products, after.products, before.customers, after.customers, before.customer_balance, after.customer_balance, before.sales, after.sales, before.ledger, after.ledger, before.repayments, after.repayments, before.open_shifts, after.open_shifts
+    );
+    Ok(())
+}
+
 fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    if args.get(1).map(|s| s.as_str()) == Some("--verify-db") {
+        let Some(db_path) = args.get(2) else {
+            eprintln!("Uso: --verify-db <ruta_sqlite>");
+            std::process::exit(1);
+        };
+        match verify_db_upgrade(std::path::Path::new(db_path)) {
+            Ok(()) => std::process::exit(0),
+            Err(e) => {
+                eprintln!("ERROR_VERIFICACION: {}", e);
+                std::process::exit(1);
+            }
+        }
+    }
     tauri::Builder::default().setup(|app| {
         let directory = app.path().app_data_dir()?;
         std::fs::create_dir_all(&directory)?;

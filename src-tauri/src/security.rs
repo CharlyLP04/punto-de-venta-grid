@@ -201,8 +201,8 @@ pub fn audit_state(db:&Connection,operation:&Value)->Result<Value>{
             return Ok(value);
         }
     }
-    if ["customer","repay"].contains(&kind){if let Some(id)=operation["customer"].as_i64().or(operation["id"].as_i64()){
-        return db.query_row("SELECT name,balance,credit_limit,credit_enabled FROM customers WHERE id=?",[id],|r|Ok(json!({"name":r.get::<_,String>(0)?,"balance":r.get::<_,i64>(1)?,"credit_limit":r.get::<_,i64>(2)?,"credit_enabled":r.get::<_,i64>(3)?}))).map_err(err);
+    if ["customer","repay","archive_customer"].contains(&kind){if let Some(id)=operation["customer"].as_i64().or(operation["id"].as_i64()){
+        return db.query_row("SELECT name,balance,credit_limit,credit_enabled,enabled FROM customers WHERE id=?",[id],|r|Ok(json!({"name":r.get::<_,String>(0)?,"balance":r.get::<_,i64>(1)?,"credit_limit":r.get::<_,i64>(2)?,"credit_enabled":r.get::<_,i64>(3)?,"enabled":r.get::<_,i64>(4)?}))).map_err(err);
     }}
     Ok(Value::Null)
 }

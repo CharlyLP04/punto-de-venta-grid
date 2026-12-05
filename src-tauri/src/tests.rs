@@ -269,6 +269,175 @@ fn daily_totals_preserve_local_boundaries_refunds_and_cashier_scope() {
 }
 
 #[test]
+fn cash_and_mixed_checkout_update_cash_stock_and_payments() {
+    let mut db = database();
+    let actor = cashier(&db);
+    db.execute("UPDATE products SET stock=5000, price=2500 WHERE id=1", []).unwrap();
+    db.execute("INSERT INTO cart(ticket,product,quantity) VALUES(1,1,2000)", []).unwrap();
+
+    let cash_sale_id = Uuid::new_v4().to_string();
+    let receipt = business::checkout_transaction(&mut db, &actor, 1, cash_sale_id.clone(), 10000, None, None).unwrap();
+    assert_eq!(receipt["change"], 5000);
+    assert_eq!(receipt["payment"], "cash");
+    assert_eq!(cash(&db, 1).unwrap(), 5000);
+    assert_eq!(db.query_row("SELECT stock FROM products WHERE id=1", [], |r| r.get::<_, i64>(0)).unwrap(), 3000);
+
+    db.execute("INSERT INTO cart(ticket,product,quantity) VALUES(1,1,1000)", []).unwrap();
+    let missing_ref = business::Tender { cash: 1000, card: 1500, credit: 0, reference: "   ".into(), transfer: 0, voucher: 0, check: 0, usd: 0, usd_units: 0, usd_rate: 0 };
+    assert!(business::checkout_transaction(&mut db, &actor, 1, Uuid::new_v4().to_string(), 1000, None, Some(missing_ref)).is_err());
+
+    let valid_mixed = business::Tender { cash: 1000, card: 1500, credit: 0, reference: "AUTH-991".into(), transfer: 0, voucher: 0, check: 0, usd: 0, usd_units: 0, usd_rate: 0 };
+    let mixed_id = Uuid::new_v4().to_string();
+    let mixed_receipt = business::checkout_transaction(&mut db, &actor, 1, mixed_id.clone(), 1000, None, Some(valid_mixed)).unwrap();
+    assert_eq!(mixed_receipt["payment"], "mixed");
+    assert_eq!(cash(&db, 1).unwrap(), 6000);
+    let payment_rows: i64 = db.query_row("SELECT count(*) FROM payments WHERE sale=?", [&mixed_id], |r| r.get(0)).unwrap();
+    assert_eq!(payment_rows, 2);
+}
+
+#[test]
+fn credit_sale_enforces_limit_enabled_and_records_ledger() {
+    let mut db = database();
+    let actor = cashier(&db);
+    db.execute("UPDATE products SET stock=10000, price=1500 WHERE id=1", []).unwrap();
+    db.execute("INSERT INTO customers(name,phone,credit_limit,credit_enabled) VALUES('Doña Mary','5512345678',5000,1)", []).unwrap();
+    let cid = db.last_insert_rowid();
+
+    db.execute("INSERT INTO cart(ticket,product,quantity) VALUES(1,1,2000)", []).unwrap();
+    let sale_id = Uuid::new_v4().to_string();
+    let receipt = business::checkout_transaction(&mut db, &actor, 1, sale_id, 0, Some(cid), None).unwrap();
+    assert_eq!(receipt["payment"], "credit");
+    assert_eq!(cash(&db, 1).unwrap(), 0);
+    assert_eq!(db.query_row("SELECT balance FROM customers WHERE id=?", [cid], |r| r.get::<_, i64>(0)).unwrap(), 3000);
+    assert_eq!(db.query_row("SELECT amount FROM ledger WHERE customer=?", [cid], |r| r.get::<_, i64>(0)).unwrap(), 3000);
+
+    db.execute("INSERT INTO cart(ticket,product,quantity) VALUES(1,1,2000)", []).unwrap();
+    assert!(business::checkout_transaction(&mut db, &actor, 1, Uuid::new_v4().to_string(), 0, Some(cid), None).is_err());
+    assert_eq!(db.query_row("SELECT balance FROM customers WHERE id=?", [cid], |r| r.get::<_, i64>(0)).unwrap(), 3000);
+
+    db.execute("UPDATE customers SET credit_enabled=0 WHERE id=?", [cid]).unwrap();
+    db.execute("DELETE FROM cart WHERE ticket=1", []).unwrap();
+    db.execute("INSERT INTO cart(ticket,product,quantity) VALUES(1,1,1000)", []).unwrap();
+    assert!(business::checkout_transaction(&mut db, &actor, 1, Uuid::new_v4().to_string(), 0, Some(cid), None).is_err());
+}
+
+#[test]
+fn repayment_reduces_balance_adds_shift_cash_and_creates_receipt() {
+    let db = database();
+    let actor = cashier(&db);
+    db.execute("INSERT INTO customers(name,phone,credit_limit,balance) VALUES('Don Pepe','5511223344',10000,3000)", []).unwrap();
+    let cid = db.last_insert_rowid();
+    let path = std::env::temp_dir().join(format!("mario-test-repay-{}", Uuid::new_v4()));
+    let store = Store {
+        _instance: std::fs::File::create(&path).unwrap(),
+        db: Mutex::new(db),
+        directory: std::env::temp_dir(),
+        sessions: Mutex::new(std::collections::HashMap::from([("tok-owner".into(), (actor.id, std::time::Instant::now(), 1))])),
+        grants: Mutex::new(Default::default()),
+        frequencies: Mutex::new((-1, Vec::new())),
+    };
+
+    assert!(mutate_service(&store, "tok-owner".into(), Uuid::new_v4().to_string(), Action::Repay { customer: cid, amount: 4000 }).is_err());
+
+    let res = mutate_service(&store, "tok-owner".into(), Uuid::new_v4().to_string(), Action::Repay { customer: cid, amount: 1200 }).unwrap();
+    assert_eq!(res["previous"], 3000);
+    assert_eq!(res["amount"], 1200);
+    assert_eq!(res["balance"], 1800);
+
+    let db = store.db.lock().unwrap();
+    assert_eq!(db.query_row("SELECT balance FROM customers WHERE id=?", [cid], |r| r.get::<_, i64>(0)).unwrap(), 1800);
+    assert_eq!(cash(&db, 1).unwrap(), 1200);
+    assert_eq!(db.query_row("SELECT amount FROM ledger WHERE customer=?", [cid], |r| r.get::<_, i64>(0)).unwrap(), -1200);
+    assert_eq!(db.query_row("SELECT count(*) FROM repayment_receipts WHERE customer=?", [cid], |r| r.get::<_, i64>(0)).unwrap(), 1);
+}
+
+#[test]
+fn shift_close_validates_denominations_pending_tickets_and_records_expected() {
+    let mut db = database();
+    let actor = cashier(&db);
+    db.execute("UPDATE shifts SET opening=50000 WHERE id=1", []).unwrap();
+    db.execute("UPDATE products SET stock=5000, price=2000 WHERE id=1", []).unwrap();
+    db.execute("INSERT INTO cart(ticket,product,quantity) VALUES(1,1,1000)", []).unwrap();
+    business::checkout_transaction(&mut db, &actor, 1, Uuid::new_v4().to_string(), 2000, None, None).unwrap();
+    db.execute("INSERT INTO cart(ticket,product,quantity) VALUES(2,1,1000)", []).unwrap();
+
+    let path = std::env::temp_dir().join(format!("mario-test-close-{}", Uuid::new_v4()));
+    let store = Store {
+        _instance: std::fs::File::create(&path).unwrap(),
+        db: Mutex::new(db),
+        directory: std::env::temp_dir(),
+        sessions: Mutex::new(std::collections::HashMap::from([("tok-owner".into(), (actor.id, std::time::Instant::now(), 1))])),
+        grants: Mutex::new(Default::default()),
+        frequencies: Mutex::new((-1, Vec::new())),
+    };
+
+    assert!(mutate_service(&store, "tok-owner".into(), Uuid::new_v4().to_string(), Action::Close { counted: 52000, denominations: vec![(50000, 1)] }).is_err());
+    assert!(mutate_service(&store, "tok-owner".into(), Uuid::new_v4().to_string(), Action::Close { counted: 52000, denominations: vec![(50000, 1), (2000, 1)] }).is_err());
+
+    {
+        let db = store.db.lock().unwrap();
+        db.execute("DELETE FROM cart WHERE ticket=2", []).unwrap();
+    }
+
+    let close_res = mutate_service(&store, "tok-owner".into(), Uuid::new_v4().to_string(), Action::Close { counted: 51500, denominations: vec![(50000, 1), (1000, 1), (500, 1)] }).unwrap();
+    assert_eq!(close_res["expected"], 52000);
+    assert_eq!(close_res["difference"], -500);
+
+    let db = store.db.lock().unwrap();
+    let (closed_set, counted, expected): (bool, i64, i64) = db
+        .query_row("SELECT closed IS NOT NULL, counted, expected FROM shifts WHERE id=1", [], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
+        .unwrap();
+    assert!(closed_set);
+    assert_eq!(counted, 51500);
+    assert_eq!(expected, 52000);
+}
+
+#[test]
+fn archive_customer_requires_owner_zero_balance_and_preserves_history() {
+    let mut db = database();
+    let actor = cashier(&db);
+    db.execute("INSERT INTO users(id,username,name,password_hash,role,permissions) VALUES(2,'cajera','Cajera','not-a-login','custom','[\"customers.manage\",\"credit.repay\",\"credit.use\",\"sales.create\"]')", []).unwrap();
+    db.execute("UPDATE products SET stock=5000, price=1500 WHERE id=1", []).unwrap();
+    db.execute("INSERT INTO customers(name,phone,credit_limit) VALUES('Cliente Historial','5599887766',5000)", []).unwrap();
+    let cid = db.last_insert_rowid();
+    db.execute("INSERT INTO cart(ticket,product,quantity) VALUES(1,1,1000)", []).unwrap();
+    business::checkout_transaction(&mut db, &actor, 1, Uuid::new_v4().to_string(), 0, Some(cid), None).unwrap();
+
+    let path = std::env::temp_dir().join(format!("mario-test-archive-{}", Uuid::new_v4()));
+    let store = Store {
+        _instance: std::fs::File::create(&path).unwrap(),
+        db: Mutex::new(db),
+        directory: std::env::temp_dir(),
+        sessions: Mutex::new(std::collections::HashMap::from([
+            ("tok-owner".into(), (1, std::time::Instant::now(), 1)),
+            ("tok-staff".into(), (2, std::time::Instant::now(), 1)),
+        ])),
+        grants: Mutex::new(Default::default()),
+        frequencies: Mutex::new((-1, Vec::new())),
+    };
+
+    assert!(mutate_service(&store, "tok-staff".into(), Uuid::new_v4().to_string(), Action::ArchiveCustomer { id: cid, enabled: false }).is_err());
+    assert!(mutate_service(&store, "tok-owner".into(), Uuid::new_v4().to_string(), Action::ArchiveCustomer { id: cid, enabled: false }).is_err());
+
+    mutate_service(&store, "tok-owner".into(), Uuid::new_v4().to_string(), Action::Repay { customer: cid, amount: 1500 }).unwrap();
+    mutate_service(&store, "tok-owner".into(), Uuid::new_v4().to_string(), Action::ArchiveCustomer { id: cid, enabled: false }).unwrap();
+
+    {
+        let mut db = store.db.lock().unwrap();
+        assert_eq!(db.query_row("SELECT enabled FROM customers WHERE id=?", [cid], |r| r.get::<_, i64>(0)).unwrap(), 0);
+        assert_eq!(db.query_row("SELECT count(*) FROM ledger WHERE customer=?", [cid], |r| r.get::<_, i64>(0)).unwrap(), 2);
+        assert_eq!(db.query_row("SELECT count(*) FROM repayment_receipts WHERE customer=?", [cid], |r| r.get::<_, i64>(0)).unwrap(), 1);
+        db.execute("INSERT INTO cart(ticket,product,quantity) VALUES(1,1,1000)", []).unwrap();
+        assert!(business::checkout_transaction(&mut db, &actor, 1, Uuid::new_v4().to_string(), 0, Some(cid), None).is_err());
+        db.execute("DELETE FROM cart WHERE ticket=1", []).unwrap();
+    }
+
+    mutate_service(&store, "tok-owner".into(), Uuid::new_v4().to_string(), Action::ArchiveCustomer { id: cid, enabled: true }).unwrap();
+    let db = store.db.lock().unwrap();
+    assert_eq!(db.query_row("SELECT enabled FROM customers WHERE id=?", [cid], |r| r.get::<_, i64>(0)).unwrap(), 1);
+}
+
+#[test]
 fn upgrade_existing_v6_database_with_open_shifts() {
     let mut db=Connection::open_in_memory().unwrap();
     db.execute_batch(include_str!("schema.sql")).unwrap();
