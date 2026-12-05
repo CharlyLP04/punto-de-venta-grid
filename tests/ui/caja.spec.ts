@@ -22,6 +22,8 @@ async function login(page:Page,permissions:string[]|null=null,theme='light',mode
       if(command==='login')return {token:'test',user,idleMinutes:15};
       if(command==='backup_center')return {error:''};
       if(command==='sale_history')return {entries:[],total:0,page:0,cashiers:[]};
+      if(command==='advanced_list')return {rows:[{id:1,product:1,name:'Producto 0',code:'LOTE-1',expires:'2026-12-10',quantity:5000,unit:'pieza',days:5}]};
+      if(command==='filtered_report')return {top:[{name:'Producto 0',unit:'pieza',quantity:2000,total:4600}],revenue:4600,cost:2400,losses:0,missing:0,sales:1,refunds:0,entries:[],cashiers:[{id:1,name:'Prueba'}],hours:[{hour:'10',tickets:1}],methods:[{name:'Efectivo',tickets:1,received:4600}]};
       if(command==='catalog_preview')return {items:[{code:'IMPORT01',name:'Importado',category:'Abarrotes',unit:'pieza',price:2500,cost:null}],report:{created:1,updated:0,skipped:0,errors:new TextDecoder().decode(new Uint8Array(args.bytes)).includes('BAD')?[{row:2,message:'Código repetido en el archivo'}]:[]}};
       if(command==='catalog_apply')return {created:1,updated:0,skipped:0,errors:[]};
       if(command==='checkout'){
@@ -270,10 +272,26 @@ test('cobro en efectivo, captura de productos y diálogo de corte Z',async({page
   await page.waitForTimeout(250);
   await page.screenshot({path:testInfo.outputPath('ticket-dark.png')});
 
+  await page.getByRole('navigation',{name:'Áreas principales'}).getByRole('button',{name:'Productos',exact:true}).click();
+  await expect(page.locator('.inventory-table-scroll')).toBeVisible();
+  await page.waitForTimeout(250);
+  await page.screenshot({path:testInfo.outputPath('productos-dark.png')});
+
+  await page.getByRole('button',{name:/Caducidades/}).click();
+  await expect(page.locator('.lot-metrics')).toBeVisible();
+  await page.waitForTimeout(250);
+  await page.screenshot({path:testInfo.outputPath('caducidades-dark.png')});
+
   await page.getByRole('navigation',{name:'Áreas principales'}).getByRole('button',{name:'Clientes',exact:true}).click();
   await expect(page.locator('.customer')).toHaveCount(2);
   await page.waitForTimeout(250);
   await page.screenshot({path:testInfo.outputPath('clientes-dark.png')});
+
+  await page.getByRole('navigation',{name:'Áreas principales'}).getByRole('button',{name:'Ventas',exact:true}).click();
+  await page.getByRole('button',{name:'Resultados'}).click();
+  await expect(page.getByRole('heading',{name:'Resumen de ventas'})).toBeVisible();
+  await page.waitForTimeout(250);
+  await page.screenshot({path:testInfo.outputPath('ventas-dark.png')});
 
   await page.getByRole('navigation',{name:'Áreas principales'}).getByRole('button',{name:'Administración',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Apariencia de la caja'})).toBeVisible();
