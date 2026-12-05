@@ -8,6 +8,11 @@ async function login(page:Page,permissions:string[]|null=null,theme='light',mode
     w.isTauri=true;w.auditCalls=[];
     let fiscalReady=false;
     let common:any[]=[];let lines:any[]=[];let next=1;
+    let customers=[
+      {id:1,name:'Doña Mary',phone:'5512345678',email:'',address:'',credit_limit:50000,balance:0,enabled:1,credit_enabled:1},
+      {id:2,name:'Don Pepe',phone:'5587654321',email:'',address:'',credit_limit:50000,balance:1500,enabled:1,credit_enabled:1},
+    ];
+    const products=Array.from({length:1309},(_,i)=>({id:i+1,name:'Producto '+i,code:'TEST'+i,category:'Abarrotes',icon:'auto',price:2300,cost:1200,cost_known:1,unit:'pieza',stock:16000,physical_stock:16000,expired_stock:0,minimum:3000,target:12000,wholesale_quantity:0,wholesale_price:0,favorite:0,promotion_price:null}));
     const user={id:1,name:'Prueba',role:permissions===null?'owner':'custom',permissions:permissions??[]};
     w.__TAURI_INTERNALS__={invoke:async(command:string,args:any)=>{
       if(command==='connection_call'){command=args.command;args=args.args;}
@@ -16,8 +21,16 @@ async function login(page:Page,permissions:string[]|null=null,theme='light',mode
       if(command==='auth_status')return {setup:false,profiles:[{...user,username:'test'}]};
       if(command==='login')return {token:'test',user,idleMinutes:15};
       if(command==='backup_center')return {error:''};
+      if(command==='sale_history')return {entries:[],total:0,page:0,cashiers:[]};
       if(command==='catalog_preview')return {items:[{code:'IMPORT01',name:'Importado',category:'Abarrotes',unit:'pieza',price:2500,cost:null}],report:{created:1,updated:0,skipped:0,errors:new TextDecoder().decode(new Uint8Array(args.bytes)).includes('BAD')?[{row:2,message:'Código repetido en el archivo'}]:[]}};
       if(command==='catalog_apply')return {created:1,updated:0,skipped:0,errors:[]};
+      if(command==='checkout'){
+        const picked=lines.filter(l=>l.ticket===args.ticket);
+        const total=picked.reduce((s,l)=>{const p=products.find(x=>x.id===l.product)??common.find(x=>x.id===l.product);return s+Math.round((l.override_price??p.price)*l.quantity/1000);},0);
+        const cash=args.tender?.cash??total;
+        lines=lines.filter(l=>l.ticket!==args.ticket);
+        return {id:'sale-checkout',total,change:Math.max(0,(args.received??cash)-cash),payment:'cash',items:[]};
+      }
       if(command==='fiscal'){
         if(args.action==='list')return {ready:fiscalReady,sales:[{id:'sale-test',total:11600,created:'2026-10-13'}],documents:[]};
         if(args.action==='credentials'){fiscalReady=true;return {ready:true};}
@@ -28,6 +41,16 @@ async function login(page:Page,permissions:string[]|null=null,theme='light',mode
 
       if(command==='mutate'){
         const a=args.action;
+        if(a.type==='cart'){
+          const cur=lines.find(l=>l.ticket===a.ticket&&l.product===a.product);
+          if(cur){cur.quantity+=a.delta;if(cur.quantity<=0)lines=lines.filter(l=>!(l.ticket===a.ticket&&l.product===a.product));}
+          else if(a.delta>0){lines=lines.concat({ticket:a.ticket,product:a.product,quantity:a.delta,override_price:null,reason:null});}
+        }
+        if(a.type==='archive_customer'){
+          const target=customers.find(c=>c.id===a.id);
+          if(target&&!a.enabled&&target.balance!==0)throw new Error('No se puede archivar un cliente con saldo pendiente');
+          customers=customers.map(c=>c.id===a.id?{...c,enabled:a.enabled?1:0}:c);
+        }
         if(a.type==='common'){
           const id=-(next++);
           common=common.concat({id,name:a.name,price:a.price,cost:a.cost??0,cost_known:a.cost===null?0:1,unit:'pieza',category:'Productos comunes',icon:'auto',code:'',stock:0,physical_stock:0,minimum:0,target:0,wholesale_quantity:0,wholesale_price:0,promotion_price:null,common:1});
@@ -36,8 +59,8 @@ async function login(page:Page,permissions:string[]|null=null,theme='light',mode
         return {};
       }
       if(command==='snapshot')return {
-        products:Array.from({length:1309},(_,i)=>({id:i+1,name:'Producto '+i,code:'TEST'+i,category:'Abarrotes',icon:'auto',price:2300,cost:1200,cost_known:1,unit:'pieza',stock:16000,physical_stock:16000,expired_stock:0,minimum:3000,target:12000,wholesale_quantity:0,wholesale_price:0,favorite:0,promotion_price:null})),
-        common_products:common,lines,customers:[],sales:[],frequencies:[],aliases:[],repayments:[],movements:[],ledger:[],shift:[{id:1,created:new Date().toISOString(),user_id:1,cashier:'Prueba'}],cuts:[],settings:[{key:'store_name',value:'Tienda de prueba'},{key:'sound',value:'0'}],stats:[{today:0,tickets:0}],pending:[{count:0}],expiry_alerts:[{count:0}],
+        products,
+        common_products:common,lines,customers,sales:[],frequencies:[],aliases:[],repayments:[],movements:[],ledger:[{id:1,customer:1,amount:-500,note:'Abono en efectivo',created:'2026-10-13'}],shift:[{id:1,created:new Date().toISOString(),user_id:1,cashier:'Prueba'}],cuts:[],settings:[{key:'store_name',value:'Tienda de prueba'},{key:'sound',value:'0'}],stats:[{today:0,tickets:0}],pending:[{count:0}],expiry_alerts:[{count:0}],
       };
       return [];
     }};
@@ -106,9 +129,11 @@ for(const theme of ['light','dark'])for(const mode of ['pc','touch']) {
 }
 
 
-test('importación: vista previa y confirmación antes de guardar',async({page})=>{
+test('importación: vista previa y confirmación antes de guardar',async({page},testInfo)=>{
  await login(page);
  await page.getByRole('navigation',{name:'Áreas principales'}).getByRole('button',{name:'Productos',exact:true}).click();
+ await expect(page.locator('.inventory-table-scroll')).toBeVisible();
+ await page.screenshot({path:testInfo.outputPath('productos.png')});
  await page.getByText('Importar productos desde Excel o CSV',{exact:true}).click();
  await page.locator('input[type=file]').setInputFiles({name:'prueba.csv',mimeType:'text/csv',buffer:Buffer.from('OK')});
  await expect(page.getByText('1 nuevos · 0 actualizados · 0 sin cambios')).toBeVisible();
@@ -167,4 +192,48 @@ test('pantalla de acceso limpia: monograma de iniciales, sin elementos arcade y 
  const multicaja=page.locator('.kiosk-network-wrapper .network-settings');
  await expect(multicaja).toBeVisible();
  await expect(multicaja).not.toHaveAttribute('open');
+});
+
+test('clientes: archivar y reactivar solo para administrador sin perder historial',async({page},testInfo)=>{
+  await login(page);
+  page.on('dialog',d=>d.accept());
+  await page.getByRole('navigation',{name:'Áreas principales'}).getByRole('button',{name:'Clientes',exact:true}).click();
+  await expect(page.getByText('Doña Mary')).toBeVisible();
+  await page.waitForTimeout(350);
+  await page.screenshot({path:testInfo.outputPath('clientes.png')});
+  await page.locator('.customer').filter({hasText:'Doña Mary'}).getByRole('button',{name:'Editar cliente'}).click();
+  const dialog=page.getByRole('dialog',{name:'Editar vecino'});
+  await dialog.getByRole('button',{name:'Archivar cliente'}).click();
+  await expect(dialog).not.toBeVisible();
+  await expect(page.locator('.customer')).toHaveCount(1);
+  await page.getByRole('button',{name:'Archivados (1)'}).click();
+  await expect(page.getByText('Doña Mary')).toBeVisible();
+  await page.getByRole('button',{name:'Reactivar cliente'}).click();
+  await expect(page.locator('.customer')).toHaveCount(2);
+
+  // Cajero con customers.manage pero sin rol owner no ve Archivar cliente
+  const staffPage=await page.context().newPage();
+  await login(staffPage,['customers.manage','credit.use','credit.repay','sales.create']);
+  await staffPage.getByRole('navigation',{name:'Áreas principales'}).getByRole('button',{name:'Clientes',exact:true}).click();
+  await staffPage.locator('.customer').filter({hasText:'Doña Mary'}).getByRole('button',{name:'Editar cliente'}).click();
+  await expect(staffPage.getByRole('dialog',{name:'Editar vecino'}).getByRole('button',{name:'Archivar cliente'})).toHaveCount(0);
+  await staffPage.close();
+});
+
+test('cobro en efectivo y diálogo de corte Z',async({page})=>{
+  await login(page);
+  await page.locator('.sale-product-card').first().click();
+  await page.getByRole('button',{name:/Cobrar ahora/}).click();
+  const payDialog=page.getByRole('dialog',{name:'Cobrar ticket'});
+  await expect(payDialog).toBeVisible();
+  await payDialog.getByLabel('Efectivo recibido (MXN)').fill('50');
+  await expect(payDialog.locator('.change')).toContainText('$27.00');
+  await payDialog.getByRole('button',{name:/Confirmar cobro/}).click();
+  await expect(payDialog).not.toBeVisible();
+  await expect(page.getByRole('status').filter({hasText:'Cambio $27.00'})).toBeVisible();
+
+  await page.getByRole('button',{name:/Turno #1/}).click();
+  const closeDialog=page.getByRole('dialog',{name:'Arqueo y corte Z'});
+  await expect(closeDialog).toBeVisible();
+  await expect(closeDialog.getByRole('button',{name:/Guardar conteo y cerrar turno/})).toBeVisible();
 });
