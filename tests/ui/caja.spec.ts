@@ -20,10 +20,12 @@ async function login(page:Page,permissions:string[]|null=null,theme='light',mode
       w.auditCalls.push({command,args});
       if(command==='auth_status')return {setup:false,profiles:[{...user,username:'test'}]};
       if(command==='login')return {token:'test',user,idleMinutes:15};
-      if(command==='backup_center')return {error:'',files:[],directory:'C:\\Respaldos',hours:'24',keep:'0',last:'0'};
-      if(command==='sale_history')return {entries:[],total:0,page:0,cashiers:[]};
+      if(command==='backup_center')return {error:'',files:[{name:'tienda-manual-20261013.sqlite',modified:1760371200,bytes:245760},{name:'tienda-auto-20261012.sqlite',modified:1760284800,bytes:241664}],directory:'C:\\Respaldos',hours:'24',keep:'0',last:'0'};
+      if(command==='sale_history')return {entries:[{id:'18815aec-0000',total:4600,created:'2026-10-13T13:22:20',cashier:'Prueba',customer:'Mostrador',payment:'cash',refunded:false,print_status:'sent',receipt:{change:400,items:[{name:'Producto 0',quantity:2000,unit:'pieza',price:2300,subtotal:4600}]}},{id:'e0a20d55-0000',total:6800,created:'2026-10-10T18:27:34',cashier:'Prueba',customer:'Don Pepe',payment:'credit',refunded:false,print_status:'none',receipt:{items:[{name:'Producto 1',quantity:1000,unit:'pieza',price:2300,subtotal:2300},{name:'Producto 2',quantity:2000,unit:'pieza',price:2250,subtotal:4500}]}}],total:2,page:0,cashiers:[{id:1,name:'Prueba'}]};
+      if(command==='procurement_list')return {suppliers:[{id:1,name:'Bimbo',phone:'2381234567',email:'',notes:'Entrega martes y viernes',enabled:1,pending:1},{id:2,name:'Coca-Cola',phone:'2387654321',email:'',notes:'Preventa lunes',enabled:1,pending:0}],orders:[]};
       if(command==='users_list')return {users:[{id:1,username:'charly',name:'Charlydev',role:'owner',permissions:'[]',enabled:1,discount_limit:0}]};
       if(command==='network_registers')return [];
+      if(command==='management'&&args.section==='inventory')return {aliases:[],combos:[],orders:[{id:1,name:'ARIZONA MANGO 570ML',stock:1000,suggested:3000},{id:2,name:'AVENA SUELTA',stock:60,suggested:3940},{id:3,name:'Aceite Patrona 1L',stock:4000,suggested:12000}],purchases:[]};
       if(command==='management'&&args.section==='audit')return {events:[{id:1,event:JSON.stringify({type:'customize',operation:{type:'customize'},actor_name:'Charlydev'}),created:new Date().toISOString(),user:'charly'},{id:2,event:JSON.stringify({type:'login.success',actor_name:'Charlydev'}),created:new Date().toISOString(),user:'charly'}]};
       if(command==='advanced_list')return {rows:[{id:1,product:1,name:'Producto 0',code:'LOTE-1',expires:'2026-12-10',quantity:5000,unit:'pieza',days:5}]};
       if(command==='filtered_report')return {top:[{name:'Producto 0',unit:'pieza',quantity:2000,total:4600}],revenue:4600,cost:2400,losses:0,missing:0,sales:1,refunds:0,entries:[],cashiers:[{id:1,name:'Prueba'}],hours:[{hour:'10',tickets:1}],methods:[{name:'Efectivo',tickets:1,received:4600}]};
@@ -259,6 +261,19 @@ test('cobro en efectivo y diálogo de corte Z',async({page},testInfo)=>{
   await page.waitForTimeout(250);
   await page.screenshot({path:testInfo.outputPath('productos-dark.png')});
 
+  await page.getByRole('button',{name:/^Pedidos/}).click();
+  await expect(page.getByRole('heading',{name:'Preparar pedido'})).toBeVisible();
+  await page.waitForTimeout(200);
+  await page.screenshot({path:testInfo.outputPath('pedidos-dark.png')});
+  await page.locator('.supplier-brand-picker').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(150);
+  await page.screenshot({path:testInfo.outputPath('pedidos-marcas-dark.png')});
+
+  await page.getByRole('button',{name:/Qué hace falta/}).click();
+  await expect(page.getByRole('heading',{name:'Pedido sugerido'})).toBeVisible();
+  await page.waitForTimeout(200);
+  await page.screenshot({path:testInfo.outputPath('surtimiento-dark.png')});
+
   await page.getByRole('button',{name:/Caducidades/}).click();
   await expect(page.locator('.lot-metrics')).toBeVisible();
   await page.waitForTimeout(250);
@@ -270,6 +285,9 @@ test('cobro en efectivo y diálogo de corte Z',async({page},testInfo)=>{
   await page.screenshot({path:testInfo.outputPath('clientes-dark.png')});
 
   await page.getByRole('navigation',{name:'Áreas principales'}).getByRole('button',{name:'Ventas',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Tickets de venta'})).toBeVisible();
+  await page.waitForTimeout(250);
+  await page.screenshot({path:testInfo.outputPath('historial-dark.png')});
   await page.getByRole('button',{name:'Resultados'}).click();
   await expect(page.getByRole('heading',{name:'Resumen de ventas'})).toBeVisible();
   await page.waitForTimeout(250);
@@ -279,6 +297,11 @@ test('cobro en efectivo y diálogo de corte Z',async({page},testInfo)=>{
   await expect(page.getByRole('heading',{name:'Apariencia de la caja'})).toBeVisible();
   await page.waitForTimeout(250);
   await page.screenshot({path:testInfo.outputPath('personalizar-dark.png')});
+
+  await page.getByRole('button',{name:'Respaldos'}).click();
+  await expect(page.getByRole('heading',{name:'Copias de seguridad'})).toBeVisible();
+  await page.waitForTimeout(200);
+  await page.screenshot({path:testInfo.outputPath('respaldos-dark.png')});
 
   await page.getByRole('button',{name:'Equipo y permisos'}).click();
   await expect(page.getByRole('heading',{name:'Equipo de la tienda'})).toBeVisible();
