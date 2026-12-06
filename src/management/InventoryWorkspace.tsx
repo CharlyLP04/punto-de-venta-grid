@@ -1,7 +1,7 @@
 import ContinuousRestock from './ContinuousRestock';
 import CatalogImport from '../ui/CatalogImport';
 import {useMemo,useState} from 'react';
-import {Package,Plus,LayoutGrid,List,ArrowDownUp,Pencil,Layers,Wallet,TrendingUp,PackagePlus,CalendarDays} from 'lucide-react';
+import {Package,Plus,LayoutGrid,List,ArrowDownUp,Pencil,Layers,Wallet,TrendingUp,PackagePlus,CalendarDays,BarChart3} from 'lucide-react';
 import {money,quantity,type Product} from '../model';
 import {ProductVisual} from '../ui/ProductCard';
 import {useInputMode} from '../ui/InputMode';
@@ -52,8 +52,9 @@ export default function InventoryWorkspace({allProducts,aliases,onRefresh,produc
 
     <details className="panel inventory-summary-drawer">
       <summary className="inventory-summary-toggle">
+        <span className="summary-toggle-icon" aria-hidden="true"><BarChart3 size={18}/></span>
         <div className="summary-toggle-copy">
-          <strong>📊 Resumen de inventario y valuación financiera</strong>
+          <strong>Resumen de inventario y valuación financiera</strong>
           <span>{products.length} productos{canCosts ? ` · ${money(metrics.cost)} costo estimado · ${money(metrics.retail)} valor venta` : ''} · {metrics.low} por surtir</span>
         </div>
       </summary>

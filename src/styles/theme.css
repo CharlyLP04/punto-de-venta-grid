@@ -27,9 +27,9 @@
 :root,
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg-canvas: #f3f6f8;
+  --bg-canvas: #eef2f6;
   --bg-surface: #ffffff;
-  --bg-surface-elevated: #e9eff4;
+  --bg-surface-elevated: #f4f7fa;
   --bg-input: #ffffff;
   --text-primary: #0f172a;
   --text-secondary: #475569;
@@ -46,6 +46,7 @@
   --store-green: #15803d;
   --store-warning: #b45309;
   --store-danger: #b91c1c;
+  --danger-solid: #b91c1c;
 
   --accent-emerald: #047857;
   --accent-gold: #b45309;
@@ -64,6 +65,11 @@
   --muted: var(--text-secondary);
   --line: var(--border-subtle);
   --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+  --surface-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 20px -10px rgba(15, 23, 42, 0.09);
+  --surface-shadow-hover: 0 4px 12px -2px rgba(15, 23, 42, 0.08), 0 14px 28px -12px rgba(15, 23, 42, 0.14);
+  --inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --btn-primary-shadow: 0 1px 2px rgba(15, 23, 42, 0.14), 0 6px 14px -4px color-mix(in srgb, var(--action) 40%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  --dialog-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.28), 0 0 0 1px rgba(15, 23, 42, 0.06);
   --character: var(--action);
   --character-ink: var(--action-ink);
   --character-soft: var(--action-soft);
@@ -71,14 +77,14 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg-canvas: #0b1117;
-  --bg-surface: #131b24;
-  --bg-surface-elevated: #1c2733;
-  --bg-input: #0d151e;
+  --bg-canvas: #090e14;
+  --bg-surface: #111822;
+  --bg-surface-elevated: #182230;
+  --bg-input: #0c121a;
   --text-primary: #f1f5f9;
   --text-secondary: #a6b5c6;
-  --border-subtle: #283546;
-  --border-strong: #41556c;
+  --border-subtle: #243142;
+  --border-strong: #3c4f67;
 
   --action: #047857;
   --action-ink: #ffffff;
@@ -90,6 +96,7 @@
   --store-green: #34d399;
   --store-warning: #fbbf24;
   --store-danger: #f87171;
+  --danger-solid: #dc2626;
 
   --accent-emerald: #34d399;
   --accent-gold: #fbbf24;
@@ -107,7 +114,12 @@
   --surface: var(--bg-surface);
   --muted: var(--text-secondary);
   --line: var(--border-subtle);
-  --shadow: 0 18px 42px rgba(0, 0, 0, 0.4);
+  --shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+  --surface-shadow: 0 1px 2px rgba(0, 0, 0, 0.36), 0 10px 26px -12px rgba(0, 0, 0, 0.58);
+  --surface-shadow-hover: 0 6px 18px -4px rgba(0, 0, 0, 0.54), 0 16px 34px -12px rgba(0, 0, 0, 0.68);
+  --inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --btn-primary-shadow: 0 1px 2px rgba(0, 0, 0, 0.42), 0 6px 18px -4px color-mix(in srgb, var(--action) 42%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --dialog-shadow: 0 28px 72px -12px rgba(0, 0, 0, 0.76), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   --character: var(--action);
   --character-ink: var(--action-ink);
   --character-soft: var(--action-soft);
@@ -308,10 +320,21 @@
 
   :focus-visible {
     outline: 2px solid var(--focus);
-    outline-offset: 2px;
+    outline-offset: 1px;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--action) 28%, transparent);
+    color: var(--text-primary);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
   }
 
   svg {
+    display: inline-block;
     flex-shrink: 0;
     vertical-align: middle;
   }

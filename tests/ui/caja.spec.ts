@@ -256,10 +256,35 @@ test('cobro en efectivo y diálogo de corte Z',async({page},testInfo)=>{
   await page.waitForTimeout(250);
   await page.screenshot({path:testInfo.outputPath('ticket-dark.png')});
 
+  await page.getByRole('button',{name:'Producto común'}).click();
+  const commonDialog=page.getByRole('dialog',{name:'Producto común'});
+  await expect(commonDialog).toBeVisible();
+  await page.waitForTimeout(180);
+  await page.screenshot({path:testInfo.outputPath('modal-comun-dark.png')});
+  await commonDialog.getByRole('button',{name:'Cerrar',exact:true}).click();
+
+  await page.locator('.cash-movement-trigger').click();
+  const movementDialog=page.getByRole('dialog',{name:'Movimiento de efectivo'});
+  await expect(movementDialog).toBeVisible();
+  await page.waitForTimeout(180);
+  await page.screenshot({path:testInfo.outputPath('modal-efectivo-dark.png')});
+  await movementDialog.getByRole('button',{name:'Cerrar',exact:true}).click();
+
+  await page.getByRole('button',{name:/Turno #1/}).click();
+  const darkCloseDialog=page.getByRole('dialog',{name:'Arqueo y corte Z'});
+  await expect(darkCloseDialog).toBeVisible();
+  await page.waitForTimeout(180);
+  await page.screenshot({path:testInfo.outputPath('modal-corte-z-dark.png')});
+  await darkCloseDialog.getByRole('button',{name:'Cerrar',exact:true}).click();
+
   await page.getByRole('navigation',{name:'Áreas principales'}).getByRole('button',{name:'Productos',exact:true}).click();
   await expect(page.locator('.inventory-table-scroll')).toBeVisible();
   await page.waitForTimeout(250);
   await page.screenshot({path:testInfo.outputPath('productos-dark.png')});
+
+  await page.locator('.inventory-summary-drawer').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(150);
+  await page.screenshot({path:testInfo.outputPath('resumen-inventario-dark.png')});
 
   await page.getByRole('button',{name:/^Pedidos/}).click();
   await expect(page.getByRole('heading',{name:'Preparar pedido'})).toBeVisible();
@@ -288,6 +313,10 @@ test('cobro en efectivo y diálogo de corte Z',async({page},testInfo)=>{
   await expect(page.getByRole('heading',{name:'Tickets de venta'})).toBeVisible();
   await page.waitForTimeout(250);
   await page.screenshot({path:testInfo.outputPath('historial-dark.png')});
+  await page.getByRole('button',{name:'Ver productos'}).first().click();
+  await expect(page.locator('.ticket-preview-drawer')).toBeVisible();
+  await page.waitForTimeout(180);
+  await page.screenshot({path:testInfo.outputPath('historial-expandido-dark.png')});
   await page.getByRole('button',{name:'Resultados'}).click();
   await expect(page.getByRole('heading',{name:'Resumen de ventas'})).toBeVisible();
   await page.waitForTimeout(250);
@@ -297,6 +326,9 @@ test('cobro en efectivo y diálogo de corte Z',async({page},testInfo)=>{
   await expect(page.getByRole('heading',{name:'Apariencia de la caja'})).toBeVisible();
   await page.waitForTimeout(250);
   await page.screenshot({path:testInfo.outputPath('personalizar-dark.png')});
+  await page.locator('.color-options').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(150);
+  await page.screenshot({path:testInfo.outputPath('color-options-dark.png')});
 
   await page.getByRole('button',{name:'Respaldos'}).click();
   await expect(page.getByRole('heading',{name:'Copias de seguridad'})).toBeVisible();
