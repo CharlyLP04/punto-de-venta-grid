@@ -114,7 +114,14 @@ export default function ProductCard({ product, disabled, pulse, onAdd }: Props) 
   const ref = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!pulse || reducedMotion()) return;
-    const animation = ref.current?.animate([{transform:'scale(1)'},{transform:'scale(.98)'},{transform:'scale(1)'}], { duration:160,easing:'ease-out' });
+    const animation = ref.current?.animate(
+      [
+        { transform: 'scale(1)' },
+        { transform: 'scale(0.985)', borderColor: 'var(--action)' },
+        { transform: 'scale(1)' },
+      ],
+      { duration: 150, easing: 'ease-out' },
+    );
     return () => animation?.cancel();
   }, [pulse]);
 

@@ -204,6 +204,42 @@ test('pantalla de acceso limpia: monograma de iniciales, sin elementos arcade y 
  await page.screenshot({path:testInfo.outputPath('login-dark.png')});
 });
 
+test('tema y acento de tienda se conservan entre login y sesión',async({page},testInfo)=>{
+ await page.addInitScript(()=>{
+  localStorage.setItem('grid_kiosk_theme','light');
+  localStorage.setItem('grid_theme_user_1','light');
+  const w=window as any;
+  w.isTauri=true;
+  w.__TAURI_INTERNALS__={invoke:async(command:string,args:any)=>{
+   if(command==='connection_call'){command=args.command;args=args.args;}
+   if(command==='connection_status')return {remote:false,name:'Caja principal'};
+   if(command==='auth_status')return {setup:false,profiles:[{id:1,username:'test',name:'Prueba',role:'owner',permissions:[]}]};
+   if(command==='login')return {token:'test',user:{id:1,name:'Prueba',role:'owner',permissions:[]},idleMinutes:15};
+   if(command==='snapshot')return {products:[],common_products:[],lines:[],customers:[],sales:[],frequencies:[],aliases:[],repayments:[],movements:[],ledger:[],shift:[{id:1,created:new Date().toISOString(),user_id:1,cashier:'Prueba'}],cuts:[],settings:[{key:'store_name',value:'Tienda'},{key:'accent',value:'rose'}],stats:[{today:0,tickets:0}],pending:[{count:0}],expiry_alerts:[{count:0}]};
+   return [];
+  }};
+ });
+ await page.goto('/');
+ await page.getByRole('switch',{name:'Modo claro activo'}).click();
+ await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+ await page.getByRole('button',{name:/Prueba/}).click();
+ await page.locator('input[name=password]').fill('test-password');
+ await page.getByRole('button',{name:'Entrar',exact:false}).click();
+ await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+ await expect(page.locator('html')).toHaveAttribute('data-accent','rose');
+ await page.locator('.sidebar-account').click();
+ await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+ await expect(page.locator('html')).toHaveAttribute('data-accent','rose');
+ await page.waitForTimeout(150);
+ await page.screenshot({path:testInfo.outputPath('login-accent-dark.png')});
+ await page.getByRole('switch',{name:'Modo oscuro activo'}).click();
+ await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+ await page.getByRole('button',{name:/Prueba/}).click();
+ await page.locator('input[name=password]').fill('test-password');
+ await page.getByRole('button',{name:'Entrar',exact:false}).click();
+ await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+});
+
 test('clientes: archivar y reactivar solo para administrador sin perder historial',async({page},testInfo)=>{
   await login(page);
   page.on('dialog',d=>d.accept());
@@ -252,9 +288,18 @@ test('cobro en efectivo y diálogo de corte Z',async({page},testInfo)=>{
   await page.locator('.sale-product-card').first().click();
   const ticketLineEnd=page.locator('.ticket-lines .line .line-end').first();
   await expect(ticketLineEnd).toBeVisible();
+  const scrollOverflow=await page.evaluate(()=>document.documentElement.scrollHeight-window.innerHeight);
+  expect(scrollOverflow).toBeLessThanOrEqual(2);
   await ticketLineEnd.scrollIntoViewIfNeeded();
   await page.waitForTimeout(250);
   await page.screenshot({path:testInfo.outputPath('ticket-dark.png')});
+
+  await page.setViewportSize({width:1366,height:820});
+  await page.waitForTimeout(200);
+  const desktopScrollOverflow=await page.evaluate(()=>document.documentElement.scrollHeight-window.innerHeight);
+  expect(desktopScrollOverflow).toBeLessThanOrEqual(2);
+  await page.screenshot({path:testInfo.outputPath('caja-desktop-dark.png')});
+  await page.setViewportSize({width:1050,height:720});
 
   await page.getByRole('button',{name:'Producto común'}).click();
   const commonDialog=page.getByRole('dialog',{name:'Producto común'});

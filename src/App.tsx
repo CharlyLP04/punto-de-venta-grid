@@ -12,7 +12,7 @@ import MasterFilters, { emptyFilters, filterCatalog } from './ui/MasterFilters';
 import { WorkspaceSidebar, WorkspaceHeader, firstPage, type Page } from './ui/WorkspaceNavigation';
 import PendingCenter from './management/PendingCenter';
 import SectionHelp from './ui/SectionHelp';
-import ThemeToggle from './ui/Theme';
+import ThemeToggle, { useTheme } from './ui/Theme';
 import BrandMark from './ui/BrandMark';
 import NumberTicker from './ui/NumberTicker';
 import ToastMessages from './ui/ToastMessages';
@@ -36,6 +36,7 @@ const ReportExplorer = lazy(() => import('./management/ReportExplorer'));
 
 export default function App() {
   const { user, can, lock } = useSession();
+  const { setAccent } = useTheme();
   const operationId = useRef('');
   const { data, refresh } = useSnapshot();
   const modalReturnFocus = useRef<HTMLElement | null>(null);
@@ -88,15 +89,6 @@ export default function App() {
   const [addPulse, setAddPulse] = useState({ id: 0, token: 0 });
   const [chargePulse, setChargePulse] = useState(0);
   const input = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    if (!addPulse.token || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const animation = input.current?.closest('form')?.animate([{ opacity: 0.72 }, { opacity: 1 }], {
-      duration: 300,
-      easing: 'cubic-bezier(0.16,1,0.3,1)',
-    });
-    return () => animation?.cancel();
-  }, [addPulse.token]);
 
   const chain = useRef<Promise<void>>(Promise.resolve());
   const pending = useRef(0);
@@ -174,6 +166,10 @@ export default function App() {
   const total = ticketSummaries.get(ticket)?.total ?? 0;
   const lowStock = useMemo(() => (data?.products ?? []).reduce((count, p) => count + Number(p.stock <= p.minimum), 0), [data?.products]);
   const settings = useMemo(() => Object.fromEntries((data?.settings ?? []).map((s) => [s.key, s.value])), [data?.settings]);
+
+  useEffect(() => {
+    if (data) setAccent(settings.accent ?? 'emerald');
+  }, [data, settings.accent, setAccent]);
 
   useEffect(() => {
     if (settings.idle_minutes) {
@@ -570,7 +566,7 @@ export default function App() {
   return (
     <div
       className={`shell ${page === 'Caja' ? 'checkout-shell' : ''} ${['Inventario', 'Pedidos', 'Surtido', 'Lotes', 'Promociones'].includes(page) ? 'products-workspace' : ''} ${['Historial', 'Reportes', 'Movimientos'].includes(page) ? 'sales-workspace' : ''} ${['Personalizar', 'Usuarios', 'Ajustes', 'Respaldos', 'Bitácora', 'Servicios'].includes(page) ? 'administration-shell' : ''}`}
-      data-accent={settings.accent ?? 'gold'}
+      data-accent={settings.accent ?? 'emerald'}
       data-density={settings.density ?? 'comfortable'}
     >
       <WorkspaceSidebar remote={connection?.remote} page={page} onChange={setPage} can={can} name={user.name} onLock={lock} soundEnabled={settings.sound === '1'} />

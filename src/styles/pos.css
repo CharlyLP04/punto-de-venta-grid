@@ -304,9 +304,11 @@
     flex-direction: column;
   }
 
+  .shell.checkout-shell,
   .checkout-shell .workspace {
     height: 100dvh;
     overflow: hidden;
+    position: relative;
   }
 
   .topbar {
@@ -356,6 +358,10 @@
 
   .wordmark b {
     color: var(--action);
+  }
+
+  :root[data-theme="dark"] .wordmark b {
+    color: var(--focus);
   }
 
   .wordmark small {
@@ -776,7 +782,7 @@
     margin-bottom: 14px;
   }
 
-  .section-head > div {
+  .section-head > div:not(.section-head-actions):not(.range-presets) {
     flex: 1 1 280px;
     min-width: 0;
   }
@@ -805,6 +811,8 @@
     flex-wrap: wrap;
     gap: 8px;
     align-items: center;
+    flex: 0 0 auto;
+    margin-left: auto;
   }
 
   .eyebrow {
@@ -1811,6 +1819,7 @@
 
   /* Product Grid & Cards */
   .product-grid {
+    position: relative;
     flex: 1;
     min-height: 0;
     overflow-y: auto;
@@ -1822,6 +1831,7 @@
   }
 
   .sale-product-card {
+    position: relative;
     display: grid;
     grid-template-columns: 52px minmax(0, 1fr);
     align-items: center;
@@ -1833,6 +1843,16 @@
     text-align: left;
     box-shadow: var(--surface-shadow), var(--inset-highlight);
     transition: border-color 140ms ease, transform 120ms ease, box-shadow 140ms ease;
+  }
+
+  .sale-product-card:disabled:not([data-unavailable="true"]) {
+    opacity: 1;
+    cursor: default;
+  }
+
+  .sale-product-card[data-unavailable="true"] {
+    opacity: 0.48;
+    cursor: not-allowed;
   }
 
   .sale-product-card:hover {
@@ -1933,6 +1953,7 @@
   }
 
   .stock-badge {
+    position: relative;
     padding: 2px 8px;
     border-radius: 999px;
     font-size: 11.5px;
@@ -2265,6 +2286,16 @@
     text-align: center;
   }
 
+  /* Avoid dimming Caja controls during brief in-flight cart writes */
+  .ticket-tabs button:disabled,
+  .ticket-lines .stepper button:disabled:not([data-unit="kg"]),
+  .ticket-lines .line-end button:disabled,
+  .ticket-bottom:not([data-empty="true"]) .charge:disabled,
+  .ticket-bottom:not([data-empty="true"]) .fiar:disabled {
+    opacity: 1;
+    cursor: default;
+  }
+
   .goal-track {
     display: flex;
     align-items: center;
@@ -2402,7 +2433,8 @@
     justify-content: center;
   }
 
-  .customer-history {
+  .customer-history,
+  .customer > details {
     flex: 1 0 100%;
     width: 100%;
     padding-top: 8px;
@@ -2410,7 +2442,8 @@
     font-size: 13px;
   }
 
-  .customer-history summary {
+  .customer-history summary,
+  .customer > details > summary {
     cursor: pointer;
     font-weight: 600;
   }
@@ -4856,11 +4889,31 @@
     min-height: 44px;
   }
 
-  /* Desktop >= 1280px: 3 columns for comfortable catalog */
+  /* Desktop >= 1280px: 3 columns + comfortable vertical cards on tall displays */
   @media (min-width: 1280px) {
     .shell:not([data-density="compact"]) .product-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 12px;
+    }
+  }
+
+  @media (min-width: 1280px) and (min-height: 750px) {
+    .shell:not([data-density="compact"]) .product-grid > .sale-product-card {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      padding: 12px 14px;
+      gap: 8px;
+    }
+
+    .shell:not([data-density="compact"]) .product-grid > .sale-product-card .sale-product-face {
+      width: 100%;
+      height: 76px;
+    }
+
+    .shell:not([data-density="compact"]) .product-grid > .sale-product-card .sale-product-footer {
+      margin-top: auto;
+      padding-top: 6px;
     }
   }
 
@@ -4924,6 +4977,7 @@
       display: none;
     }
 
+    .shell.checkout-shell,
     .checkout-shell .workspace {
       height: auto;
       overflow: visible;
