@@ -411,10 +411,27 @@ test('cobro en efectivo y diálogo de corte Z',async({page},testInfo)=>{
 
 test('modo táctil: oculta atajos, agranda controles y muestra teclado numérico al cobrar',async({page},testInfo)=>{
   await login(page,null,'dark','touch');
+  await page.setViewportSize({width:1440,height:900});
   await expect(page.locator('html')).toHaveAttribute('data-input-mode','touch');
   await expect(page.locator('.kbd-badge').first()).toBeHidden();
   await expect(page.locator('.bottom-bar')).toContainText('Modo táctil activo');
-  await page.locator('.sale-product-card').first().click();
+  const firstCard=page.locator('.sale-product-card').first();
+  await expect(firstCard.locator('.sale-product-category')).toBeVisible();
+  await expect(firstCard.locator('.sale-product-name')).toBeVisible();
+  await expect(firstCard.locator('.sale-product-footer')).toBeVisible();
+  const cardBox=await firstCard.boundingBox();
+  const catBox=await firstCard.locator('.sale-product-category').boundingBox();
+  const nameBox=await firstCard.locator('.sale-product-name').boundingBox();
+  const footerBox=await firstCard.locator('.sale-product-footer').boundingBox();
+  expect(catBox?.height).toBeGreaterThanOrEqual(12);
+  expect(nameBox?.height).toBeGreaterThanOrEqual(16);
+  expect(footerBox?.height).toBeGreaterThanOrEqual(16);
+  expect(catBox!.y+catBox!.height).toBeLessThanOrEqual(nameBox!.y+1);
+  expect(nameBox!.y+nameBox!.height).toBeLessThanOrEqual(footerBox!.y+1);
+  expect(footerBox!.y+footerBox!.height).toBeLessThanOrEqual(cardBox!.y+cardBox!.height+1);
+  await page.waitForTimeout(150);
+  await page.screenshot({path:testInfo.outputPath('caja-desktop-touch.png')});
+  await firstCard.click();
   const stepperBox=await page.locator('.stepper button').first().boundingBox();
   expect(stepperBox?.height).toBeGreaterThanOrEqual(42);
   await page.getByRole('button',{name:/Cobrar ahora/}).click();

@@ -141,10 +141,10 @@ export default memo(function ProductCard({ product, disabled, pulse, onAdd }: Pr
 // Keep the costly visual subtree stable when only callbacks or pulse state change.
 const ProductCardContent = memo(function ProductCardContent({product}:{product:Product}) {
  const pres=presentation(product.name || product.code);
- return <>
+ return <span className="sale-product-inner">
     <span className="product-face sale-product-face"><ProductVisual product={product} compact/></span>
     <span className="product-category sale-product-category">{product.category}{pres && <span className="category-size"> · {pres}</span>} <span>· {product.unit === 'kg' ? 'por kilo' : 'por pieza'}</span></span>
     <strong className="product-name sale-product-name" title={product.name || product.code}>{product.name || product.code}</strong>
     <span className="product-footer sale-product-footer"><b className="promo-price">{money(product.promotion_price??product.price)}{product.promotion_price!==null&&product.promotion_price<product.price&&<><del>{money(product.price)}</del><em>Oferta</em></>}</b><StockBadge product={product}/></span>
- </>;
+ </span>;
 });
