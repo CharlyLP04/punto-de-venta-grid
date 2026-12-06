@@ -165,7 +165,7 @@ export default function AppModal({
 
   return (
     <Dialog returnFocus={returnFocus} kind={modal.kind} title={title} busy={busy} error={error} onClose={onClose}>
-      <form onSubmit={onSubmit} key={`${modal.kind}-${modal.product?.id ?? ''}-${modal.customer ?? ''}`}>
+      <form onSubmit={onSubmit} autoComplete="off" key={`${modal.kind}-${modal.product?.id ?? ''}-${modal.customer ?? ''}`}>
         {error && (
           <div className="alert error" role="alert">
             {error}
