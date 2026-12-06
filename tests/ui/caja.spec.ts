@@ -200,8 +200,16 @@ test('pantalla de acceso limpia: monograma de iniciales, sin elementos arcade y 
  const multicaja=page.locator('.kiosk-network-wrapper .network-settings');
  await expect(multicaja).toBeVisible();
  await expect(multicaja).not.toHaveAttribute('open');
+ const loginDarkAxe=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
+ expect(loginDarkAxe.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,reason:n.failureSummary}))}))).toEqual([]);
  await page.waitForTimeout(200);
  await page.screenshot({path:testInfo.outputPath('login-dark.png')});
+ await page.getByRole('switch',{name:/Modo/}).click();
+ await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+ const loginLightAxe=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
+ expect(loginLightAxe.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,reason:n.failureSummary}))}))).toEqual([]);
+ await page.waitForTimeout(200);
+ await page.screenshot({path:testInfo.outputPath('login-light.png')});
 });
 
 test('tema y acento de tienda se conservan entre login y sesión',async({page},testInfo)=>{

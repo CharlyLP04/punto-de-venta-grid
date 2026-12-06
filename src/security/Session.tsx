@@ -1,11 +1,27 @@
 import NetworkConnection from '../ui/NetworkConnection';
 import { createContext,useCallback,useContext,useEffect,useMemo,useRef,useState,type ReactNode,type FormEvent } from 'react';
 import { isTauri } from '@tauri-apps/api/core';
-import { ArrowRight,Lock,ShieldCheck,UserRound,Store,Keyboard,Eye,EyeOff,Crown,Star,Flower2,Package } from 'lucide-react';
+import { ArrowRight,Lock,ShieldCheck,UserRound,Keyboard,Eye,EyeOff,Crown,Star,Flower2,Package,HardDrive,Zap,Clock } from 'lucide-react';
 import { invoke,setSessionToken,transport as nativeInvoke } from '../api';
 import InputModePicker,{pcMode,useInputMode} from '../ui/InputMode';
 import BrandMark from '../ui/BrandMark';
 import ArcadeButton from '../ui/ArcadeButton';
+
+function ShiftClock() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 30000);
+    return () => window.clearInterval(id);
+  }, []);
+  const timeText = now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+  const dateText = now.toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short' });
+  return (
+    <div className="grid-shift-clock" aria-label="Fecha y hora local">
+      <Clock size={14} aria-hidden="true" />
+      <span><strong>{timeText}</strong><small>{dateText}</small></span>
+    </div>
+  );
+}
 import ThemeToggle,{useTheme} from '../ui/Theme';
 export type User={id:number;name:string;role:string;permissions:string[]};
 type Profile={id:number;username:string;name:string;role:string};
@@ -60,10 +76,41 @@ export default function SessionProvider({children}:{children:ReactNode}){
   }
   const sessionValue=useMemo<Session|null>(()=>session?{user:session.user,can:permission=>session.user.role==='owner'||session.user.permissions.includes(permission),lock}:null,[session?.user,lock]);
   if(session&&sessionValue)return <Context.Provider value={sessionValue}><div key={session.token}>{children}</div></Context.Provider>;
-  return <main className="kiosk-console quick-login store-login" onKeyDown={e=>{if(e.key==='Escape'&&!busy)choose(null);}}>
+  return <main className="kiosk-console quick-login store-login grid-login" onKeyDown={e=>{if(e.key==='Escape'&&!busy)choose(null);}}>
     <header className="kiosk-top"><div className="kiosk-wordmark"><BrandMark/><span>GRID <b>POS</b><small>Tu punto de venta</small></span></div><div className="kiosk-status"><span><i/> Trabajo sin internet</span><ThemeToggle/></div></header>
-    <div className="kiosk-body"><div className="login-heading"><span className="login-character" aria-hidden="true"><Store/></span><div><h1>{setup?'Prepara tu tienda':'Bienvenido a tu tienda'}</h1><p>{setup?'Crea la cuenta del propietario.':'Selecciona tu cuenta y continúa con tu contraseña.'}</p></div></div>
-    <section className={`kiosk-access login-console ${setup?'login-setup':''}`} aria-label="Acceso al mostrador"><details className="login-options"><summary>{mode==='touch'?'Modo táctil':'Modo PC'} · Cambiar</summary><InputModePicker compact disabled={busy}/></details>{!setup&&<div className="profile-picker"><div className="section-head"><div><span className="eyebrow">Tu equipo</span><h2>¿Quién va a entrar?</h2></div><UserRound size={22}/></div><div className="profile-grid" onKeyDown={e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;const items=Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('button'));const i=items.indexOf(document.activeElement as HTMLButtonElement);if(i<0)return;e.preventDefault();items[(i+(e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:1)+items.length)%items.length]?.focus();}}>{profiles.map(profile=><button type="button" key={profile.id} disabled={busy} aria-pressed={selected?.id===profile.id} className={`profile-choice ${selected?.id===profile.id?'selected':''}`} onClick={()=>choose(profile)}><span className={`profile-monogram role-${profile.role}`} aria-hidden="true">{profile.name ? profile.name.slice(0,2).toUpperCase() : <UserRound size={18}/>}</span><span>{profile.name}<small>{roles[profile.role]??'Personalizado'}</small></span><ArrowRight size={16}/></button>)}<button type="button" className={`profile-choice other-profile ${selected===null?'selected':''}`} disabled={busy} onClick={()=>choose(null)}><span className="profile-monogram other-monogram" aria-hidden="true"><UserRound size={20}/></span><span>Otro usuario<small>Escribir mi acceso</small></span><ArrowRight size={16}/></button></div></div>}
+    <div className="kiosk-body grid-login-stage">
+      <section className="grid-login-showcase" aria-label="Bienvenida de tienda">
+        <div className="grid-showcase-head">
+          <span className="grid-showcase-badge"><BrandMark /><span>GRID MX · Mostrador</span></span>
+          <ShiftClock />
+        </div>
+        <div className="grid-showcase-hero">
+          <h1>{setup ? 'Prepara tu tienda' : 'Bienvenido a tu tienda'}</h1>
+          <p>{setup ? 'Crea la cuenta del propietario para comenzar a cobrar en mostrador.' : 'Cobra rápido, controla tu inventario y trabaja sin interrupciones desde tu caja.'}</p>
+        </div>
+        <ul className="grid-showcase-pillars" aria-label="Ventajas operativas">
+          <li>
+            <span className="grid-pillar-icon" aria-hidden="true"><Zap size={17} /></span>
+            <div><strong>Cobro ágil</strong><small>Escanea, cobra e imprime tickets en segundos.</small></div>
+          </li>
+          <li>
+            <span className="grid-pillar-icon" aria-hidden="true"><HardDrive size={17} /></span>
+            <div><strong>Respaldo local</strong><small>Tus ventas y catálogo siempre disponibles sin internet.</small></div>
+          </li>
+          <li>
+            <span className="grid-pillar-icon" aria-hidden="true"><ShieldCheck size={17} /></span>
+            <div><strong>Cortes claros</strong><small>Control de turnos, fiado y movimientos por usuario.</small></div>
+          </li>
+        </ul>
+        <div className="grid-showcase-mode">
+          <div className="grid-mode-copy">
+            <span className="grid-mode-label">Modo de terminal</span>
+            <small>{mode === 'touch' ? 'Botones amplios para pantalla táctil' : 'Atajos F1–F9 y lector de códigos'}</small>
+          </div>
+          <InputModePicker compact disabled={busy} />
+        </div>
+      </section>
+    <section className={`kiosk-access login-console ${setup?'login-setup':''}`} aria-label="Acceso al mostrador">{!setup&&<div className="profile-picker"><div className="section-head"><div><span className="eyebrow">Tu equipo</span><h2>¿Quién va a entrar?</h2></div><UserRound size={22}/></div><div className="profile-grid" onKeyDown={e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;const items=Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('button'));const i=items.indexOf(document.activeElement as HTMLButtonElement);if(i<0)return;e.preventDefault();items[(i+(e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:1)+items.length)%items.length]?.focus();}}>{profiles.map(profile=><button type="button" key={profile.id} disabled={busy} aria-pressed={selected?.id===profile.id} className={`profile-choice ${selected?.id===profile.id?'selected':''}`} onClick={()=>choose(profile)}><span className={`profile-monogram role-${profile.role}`} aria-hidden="true">{profile.name ? profile.name.slice(0,2).toUpperCase() : <UserRound size={18}/>}</span><span>{profile.name}<small>{roles[profile.role]??'Personalizado'}</small></span><ArrowRight size={16}/></button>)}<button type="button" className={`profile-choice other-profile ${selected===null?'selected':''}`} disabled={busy} onClick={()=>choose(null)}><span className="profile-monogram other-monogram" aria-hidden="true"><UserRound size={20}/></span><span>Otro usuario<small>Escribir mi acceso</small></span><ArrowRight size={16}/></button></div></div>}
     <form className="kiosk-unlock" onSubmit={submit}><div className="unlock-heading"><span className="lock-medallion"><Lock size={20}/></span><div><span className="eyebrow">{setup?'CONFIGURA TU TIENDA':'Tu acceso'}</span><h2>{setup?'Empieza como propietario':selected?selected.name:'Iniciar sesión'}</h2>{selected&&!setup&&<p className="selected-profile-note">{roles[selected.role]??'Acceso personalizado'} · Escribe tu contraseña</p>}</div></div>
       {error&&<div key={failures} className="alert error micro-shake" role="alert">{error}</div>}
       {setup&&<label className="field"><span>Nombre del propietario</span><input name="name" required maxLength={100} autoComplete="name"/></label>}

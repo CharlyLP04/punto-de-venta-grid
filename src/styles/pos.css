@@ -1180,6 +1180,248 @@
     align-items: stretch;
   }
 
+  .kiosk-console.grid-login {
+    position: relative;
+    background:
+      radial-gradient(ellipse 68% 48% at 14% 12%, color-mix(in srgb, var(--focus) 11%, transparent), transparent 62%),
+      radial-gradient(ellipse 56% 44% at 88% 84%, color-mix(in srgb, var(--action) 10%, transparent), transparent 64%),
+      radial-gradient(color-mix(in srgb, var(--border-strong) 42%, transparent) 1px, transparent 1px),
+      var(--bg-canvas);
+    background-size: auto, auto, 24px 24px, auto;
+  }
+
+  :root[data-theme="light"] .kiosk-console.grid-login {
+    background:
+      radial-gradient(ellipse 68% 48% at 14% 12%, color-mix(in srgb, var(--action) 9%, transparent), transparent 62%),
+      radial-gradient(ellipse 56% 44% at 88% 84%, color-mix(in srgb, var(--action) 6%, transparent), transparent 64%),
+      radial-gradient(color-mix(in srgb, var(--border-strong) 55%, transparent) 1px, transparent 1px),
+      var(--bg-canvas);
+    background-size: auto, auto, 24px 24px, auto;
+  }
+
+  :root:not([data-theme="light"]) .kiosk-console.grid-login .kiosk-wordmark .brand-mark,
+  :root:not([data-theme="light"]) .kiosk-console.grid-login .kiosk-wordmark b {
+    color: var(--focus);
+  }
+
+  :root[data-theme="light"] .kiosk-console.grid-login .kiosk-wordmark b {
+    color: var(--action);
+  }
+
+  .kiosk-body.grid-login-stage {
+    max-width: 1020px;
+    padding: 0;
+    grid-template-columns: minmax(320px, 1.05fr) minmax(360px, 1fr);
+    gap: 0;
+    border-radius: 24px;
+    overflow: hidden;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--dialog-shadow, 0 24px 56px -16px rgba(0, 0, 0, 0.36));
+  }
+
+  .grid-login-showcase {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 22px;
+    padding: 30px 32px;
+    border-right: 1px solid var(--border-subtle);
+    background:
+      radial-gradient(circle at 12% 10%, var(--action-soft), transparent 58%),
+      linear-gradient(160deg, var(--bg-elevated) 0%, var(--bg-surface) 100%);
+  }
+
+  .grid-showcase-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .grid-showcase-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--bg-inset);
+    border: 1px solid var(--border-subtle);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
+
+  .grid-showcase-badge .brand-mark {
+    width: 16px;
+    height: 16px;
+    color: var(--action);
+  }
+
+  :root:not([data-theme="light"]) .grid-showcase-badge .brand-mark {
+    color: var(--focus);
+  }
+
+  .grid-shift-clock {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--bg-inset);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .grid-shift-clock span {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 7px;
+  }
+
+  .grid-shift-clock strong {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .grid-shift-clock small {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    text-transform: capitalize;
+  }
+
+  .grid-showcase-hero h1 {
+    margin: 0 0 8px;
+    font-size: clamp(1.75rem, 2.6vw, 2.2rem);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    color: var(--text-primary);
+  }
+
+  .grid-showcase-hero p {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+    max-width: 40ch;
+  }
+
+  .grid-showcase-pillars {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+
+  .grid-showcase-pillars li {
+    display: grid;
+    grid-template-columns: 36px 1fr;
+    gap: 12px;
+    align-items: center;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--bg-inset) 68%, transparent);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .grid-pillar-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    background: var(--action-soft);
+    color: var(--action);
+    border: 1px solid color-mix(in srgb, var(--action) 28%, transparent);
+  }
+
+  :root:not([data-theme="light"]) .grid-pillar-icon {
+    color: var(--focus);
+    border-color: color-mix(in srgb, var(--focus) 36%, transparent);
+  }
+
+  .grid-showcase-pillars strong {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--text-primary);
+  }
+
+  .grid-showcase-pillars small {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.79rem;
+    line-height: 1.35;
+    color: var(--text-secondary);
+  }
+
+  .grid-showcase-mode {
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .grid-mode-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .grid-mode-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
+
+  .grid-mode-copy small {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+  }
+
+  .grid-showcase-mode .input-mode-picker {
+    margin: 0;
+  }
+
+  .grid-login-stage .kiosk-access {
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    justify-content: center;
+  }
+
+  .grid-login .kiosk-network-wrapper {
+    max-width: 1020px;
+    margin: 12px auto 4px;
+  }
+
+  @media (max-width: 900px) {
+    .kiosk-body.grid-login-stage {
+      grid-template-columns: 1fr;
+    }
+
+    .grid-login-showcase {
+      border-right: none;
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 22px 20px;
+    }
+  }
+
   .kiosk-body .login-heading,
   .mario-login-hero {
     display: flex;
