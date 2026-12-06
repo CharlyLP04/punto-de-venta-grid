@@ -357,6 +357,7 @@ export default function CheckoutScreen({
                     </small>
                     <div className="stepper">
                       <button
+                        data-unit={p.unit}
                         disabled={busy || p.unit === 'kg'}
                         aria-label={`Quitar una pieza de ${p.name}`}
                         onClick={() => void write({ type: 'cart', ticket, product: p.id, delta: -1000 })}
@@ -368,6 +369,7 @@ export default function CheckoutScreen({
                         {p.unit === 'kg' ? ' kg' : ''}
                       </span>
                       <button
+                        data-unit={p.unit}
                         disabled={busy || p.unit === 'kg'}
                         aria-label={`Agregar una pieza de ${p.name}`}
                         onClick={() => void write({ type: 'cart', ticket, product: p.id, delta: 1000 })}
@@ -397,7 +399,7 @@ export default function CheckoutScreen({
           )}
         </div>
 
-        <div className="ticket-bottom">
+        <div className="ticket-bottom" data-empty={!lines.length || undefined}>
           <div className="subtotal">
             <span>Subtotal</span>
             <span>{money(total)}</span>

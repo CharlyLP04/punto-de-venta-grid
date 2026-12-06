@@ -208,18 +208,19 @@ test('acceso Mario: identidad, perfiles y multicaja no invasiva',async({page},te
  await page.screenshot({path:testInfo.outputPath('login-dark.png')});
 });
 
-test('Mario conserva las preferencias de tema por usuario al bloquear y entrar',async({page})=>{
+test('Mario conserva el tema y acento de tienda entre login y sesión',async({page})=>{
  await login(page,null,'dark');
  const toggle=page.getByRole('switch',{name:'Modo Mario oscuro activo'});
  await toggle.click();
  await expect(page.locator('html')).toHaveAttribute('data-theme','light');
- expect(await page.evaluate(()=>localStorage.getItem('mario_theme_user_1'))).toBe('light');
+ await expect(page.locator('html')).toHaveAttribute('data-accent','classic');
  await page.locator('.sidebar-account').click();
+ await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+ await page.getByRole('switch',{name:'Modo Luigi claro activo'}).click();
  await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
  await page.locator('input[name=password]').fill('test-password');
  await page.getByRole('button',{name:'Entrar',exact:false}).click();
- await expect(page.locator('html')).toHaveAttribute('data-theme','light');
- await expect(page.getByRole('switch',{name:'Modo Luigi claro activo'})).toBeVisible();
+ await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
 });
 
 test('clientes: archivar y reactivar solo para administrador sin perder historial',async({page},testInfo)=>{
@@ -276,6 +277,8 @@ test('cobro en efectivo, captura de productos y diálogo de corte Z',async({page
   await page.locator('.sale-product-card').first().click();
   const ticketLineEnd=page.locator('.ticket-lines .line .line-end').first();
   await expect(ticketLineEnd).toBeVisible();
+  const scrollOverflow=await page.evaluate(()=>document.documentElement.scrollHeight-window.innerHeight);
+  expect(scrollOverflow).toBeLessThanOrEqual(2);
   await ticketLineEnd.scrollIntoViewIfNeeded();
   await page.waitForTimeout(250);
   await page.screenshot({path:testInfo.outputPath('ticket-dark.png')});

@@ -29,6 +29,7 @@
   --price-ink: #FFD166;
 }
 
+:root[data-theme="light"][data-accent="classic"],
 :root[data-theme="light"] .shell[data-accent="classic"] {
   --action: #177A35;
   --action-ink: #ffffff;
@@ -37,6 +38,7 @@
   --price-ink: #92400e;
 }
 
+:root[data-theme="dark"][data-accent="classic"],
 :root[data-theme="dark"] .shell[data-accent="classic"] {
   --action: #D61F1B;
   --action-ink: #ffffff;
@@ -54,26 +56,6 @@
     .kiosk-console.mario-login .kiosk-body.mario-login-grid {
       grid-template-columns: 1fr;
       max-width: 580px;
-    }
-  }
-
-  @media (min-width: 1280px) and (min-height: 750px) {
-    .shell:not([data-density="compact"]) .product-grid > .sale-product-card {
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      padding: 12px 14px;
-      gap: 8px;
-    }
-
-    .shell:not([data-density="compact"]) .product-grid > .sale-product-card .sale-product-face {
-      width: 100%;
-      height: 76px;
-    }
-
-    .shell:not([data-density="compact"]) .product-grid > .sale-product-card .sale-product-footer {
-      margin-top: auto;
-      padding-top: 6px;
     }
   }
 }

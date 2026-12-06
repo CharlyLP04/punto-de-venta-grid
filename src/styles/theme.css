@@ -125,58 +125,104 @@
   --character-soft: var(--action-soft);
 }
 
-/* Accent palettes (high contrast in both light & dark) */
+/* Accent palettes (high contrast in both light & dark, applied on :root and .shell) */
+:root[data-accent="emerald"],
 .shell[data-accent="emerald"] {
   --action: #047857;
   --action-ink: #ffffff;
   --action-soft: rgba(4, 120, 87, 0.16);
+  --focus: #047857;
 }
 
+:root[data-accent="slate"],
 .shell[data-accent="slate"] {
   --action: #334155;
   --action-ink: #ffffff;
   --action-soft: rgba(71, 85, 105, 0.18);
+  --focus: #334155;
 }
 
+:root[data-accent="green"],
 .shell[data-accent="green"] {
   --action: #15803d;
   --action-ink: #ffffff;
   --action-soft: rgba(21, 128, 61, 0.16);
+  --focus: #15803d;
 }
 
+:root[data-accent="blue"],
 .shell[data-accent="blue"] {
   --action: #1d4ed8;
   --action-ink: #ffffff;
   --action-soft: rgba(29, 78, 216, 0.18);
+  --focus: #1d4ed8;
 }
 
+:root[data-accent="rose"],
+:root[data-accent="coral"],
 .shell[data-accent="rose"],
 .shell[data-accent="coral"] {
   --action: #be123c;
   --action-ink: #ffffff;
   --action-soft: rgba(190, 18, 60, 0.18);
+  --focus: #be123c;
 }
 
+:root[data-accent="gold"],
 .shell[data-accent="gold"] {
   --action: #b45309;
   --action-ink: #ffffff;
   --action-soft: rgba(180, 83, 9, 0.18);
+  --focus: #b45309;
 }
 
+:root[data-accent="classic"],
 .shell[data-accent="classic"] {
   --action: #174e75;
   --action-ink: #ffffff;
   --action-soft: rgba(23, 78, 117, 0.18);
+  --focus: #174e75;
 }
 
+:root[data-theme="dark"][data-accent="emerald"],
+:root[data-theme="dark"] .shell[data-accent="emerald"] {
+  --focus: #34d399;
+}
+
+:root[data-theme="dark"][data-accent="slate"],
 :root[data-theme="dark"] .shell[data-accent="slate"] {
   --action: #475569;
+  --focus: #cbd5e1;
 }
 
+:root[data-theme="dark"][data-accent="green"],
+:root[data-theme="dark"] .shell[data-accent="green"] {
+  --focus: #4ade80;
+}
+
+:root[data-theme="dark"][data-accent="blue"],
+:root[data-theme="dark"] .shell[data-accent="blue"] {
+  --focus: #60a5fa;
+}
+
+:root[data-theme="dark"][data-accent="rose"],
+:root[data-theme="dark"][data-accent="coral"],
+:root[data-theme="dark"] .shell[data-accent="rose"],
+:root[data-theme="dark"] .shell[data-accent="coral"] {
+  --focus: #fb7185;
+}
+
+:root[data-theme="dark"][data-accent="gold"],
 :root[data-theme="dark"] .shell[data-accent="gold"] {
   --action: #f59e0b;
   --action-ink: #111827;
   --action-soft: rgba(245, 158, 11, 0.2);
+  --focus: #fbbf24;
+}
+
+:root[data-theme="dark"][data-accent="classic"],
+:root[data-theme="dark"] .shell[data-accent="classic"] {
+  --focus: #38bdf8;
 }
 
 /* ==========================================================================
