@@ -13,6 +13,7 @@ import { WorkspaceSidebar, WorkspaceHeader, firstPage, type Page } from './ui/Wo
 import PendingCenter from './management/PendingCenter';
 import SectionHelp from './ui/SectionHelp';
 import ThemeToggle, { useTheme } from './ui/Theme';
+import { useInputMode } from './ui/InputMode';
 import BrandMark from './ui/BrandMark';
 import NumberTicker from './ui/NumberTicker';
 import ToastMessages from './ui/ToastMessages';
@@ -72,6 +73,7 @@ export default function App() {
 
   const [page, setPage] = useState<Page>(() => firstPage(can));
   const [ticket, setTicket] = useState(1);
+  const { mode: inputMode } = useInputMode();
   const [query, setQuery] = useState('');
   const [catalogLimit, setCatalogLimit] = useState(36);
   const [catalogFilters, setCatalogFilters] = useState(emptyFilters);
@@ -761,7 +763,15 @@ export default function App() {
             <i /> {busy ? 'Guardando…' : 'Listo para el siguiente cliente'}
           </span>
           <span>
-            F1 Buscar <b>·</b> F2 Cobrar <b>·</b> F3 Movimiento <b>·</b> F5–F9 Tickets
+            {inputMode === 'touch' ? (
+              <>
+                Modo táctil activo <b>·</b> Toca un producto para agregar
+              </>
+            ) : (
+              <>
+                F1 Buscar <b>·</b> F2 Cobrar <b>·</b> F3 Movimiento <b>·</b> F5–F9 Tickets
+              </>
+            )}
           </span>
           <strong>
             GRID POS <span> / GRID MX</span>

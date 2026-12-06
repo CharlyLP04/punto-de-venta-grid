@@ -633,8 +633,29 @@
   .primary:hover:not(:disabled),
   .charge:hover:not(:disabled),
   .kiosk-submit:hover:not(:disabled),
-  .arcade-button.arcade-primary:hover:not(:disabled) {
+  .arcade-button.arcade-primary:hover:not(:disabled),
+  .arcade-button.arcade-success:hover:not(:disabled),
+  .arcade-button.arcade-danger:hover:not(:disabled) {
     filter: brightness(1.06);
+  }
+
+  .arcade-button.arcade-success,
+  .modal-submit.arcade-success {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 8px 16px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    background: #047857;
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(0, 0, 0, 0.05) 100%);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 14px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 6px 16px -4px rgba(4, 120, 87, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    transition: filter 120ms ease, transform 90ms ease, box-shadow 140ms ease;
   }
 
   .primary:active:not(:disabled),
@@ -5495,10 +5516,158 @@
     font-size: 13px;
   }
 
-  html[data-input-mode="touch"] button:not(.stepper button):not(.icon-button):not(.search-clear):not(.theme-toggle),
-  html[data-input-mode="touch"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-  html[data-input-mode="touch"] select {
+  html[data-input-mode="touch"] button,
+  html[data-input-mode="touch"] summary,
+  html[data-input-mode="touch"] .check-row,
+  html[data-input-mode="touch"] .input-mode-picker label,
+  html[data-input-mode="touch"] .master-options label {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html[data-input-mode="touch"] .kbd-badge,
+  html[data-input-mode="touch"] .catalog-meta > span:last-child,
+  html[data-input-mode="touch"] .kiosk-footer > span:first-child {
+    display: none;
+  }
+
+  html[data-input-mode="touch"] button:not(.sale-product-card):not(.theme-toggle):not(.sound-switch):not(.search-clear):not(.quick-mute):not(.remove-brand-chip-btn):not(.icon-button),
+  html[data-input-mode="touch"] summary {
+    min-height: 46px;
+  }
+
+  html[data-input-mode="touch"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]), select, textarea) {
+    min-height: 48px;
+    font-size: 16px;
+  }
+
+  html[data-input-mode="touch"] input:is([type="checkbox"], [type="radio"]) {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+
+  html[data-input-mode="touch"] :is(.icon-button, .search-clear, dialog.continuous-restock > header > button) {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
     min-height: 44px;
+  }
+
+  html[data-input-mode="touch"] .cash-toolbar .search {
+    flex: 1 1 150px;
+    min-width: 150px;
+  }
+
+  html[data-input-mode="touch"] .cash-toolbar .common-product-trigger,
+  html[data-input-mode="touch"] .cash-toolbar .cash-movement-trigger {
+    white-space: nowrap;
+  }
+
+  html[data-input-mode="touch"] .product-grid {
+    gap: 12px;
+  }
+
+  html[data-input-mode="touch"] .sale-product-card {
+    min-height: 88px;
+    padding: 12px 14px;
+    gap: 10px;
+    user-select: none;
+  }
+
+  html[data-input-mode="touch"] .sale-product-card:active {
+    transform: scale(0.97);
+    transition: transform 80ms ease-out;
+  }
+
+  html[data-input-mode="touch"] .sale-product-name {
+    font-size: 15px;
+  }
+
+  html[data-input-mode="touch"] .sale-product-price {
+    font-size: 16px;
+  }
+
+  html[data-input-mode="touch"] .stepper {
+    gap: 10px;
+  }
+
+  html[data-input-mode="touch"] .stepper button,
+  html[data-input-mode="touch"] .line-end button {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    min-height: 42px;
+    padding: 0;
+    border-radius: 10px;
+  }
+
+  html[data-input-mode="touch"] .stepper > span {
+    min-width: 24px;
+    font-size: 15px;
+  }
+
+  html[data-input-mode="touch"] .ticket-tabs button {
+    min-height: 52px;
+  }
+
+  html[data-input-mode="touch"] .ticket-bottom .charge {
+    min-height: 54px;
+    font-size: 16px;
+  }
+
+  html[data-input-mode="touch"] .ticket-bottom .fiar {
+    min-height: 48px;
+    font-size: 14.5px;
+  }
+
+  html[data-input-mode="touch"] .workspace-sidebar nav button {
+    min-height: 50px;
+    padding: 10px 12px;
+    font-size: 14.5px;
+  }
+
+  html[data-input-mode="touch"] :is(.check-row, .master-options label, .permission-grid label) {
+    min-height: 48px;
+    padding: 10px 12px;
+    gap: 12px;
+  }
+
+  html[data-input-mode="touch"] :is(.category-pills button, .quick-categories button, .quick-cash button, .bulk-presets button, .inventory-actions button, .customer button) {
+    min-height: 46px;
+    padding: 8px 14px;
+    font-size: 14px;
+  }
+
+  .touch-keypad {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 2px;
+  }
+
+  .touch-keypad button {
+    min-height: 44px;
+    border-radius: 11px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface-elevated);
+    color: var(--text-primary);
+    font-size: 17px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    transition: transform 80ms ease, background-color 120ms ease;
+  }
+
+  .touch-keypad button:active {
+    transform: scale(0.96);
+    background: var(--action-soft);
+  }
+
+  .touch-keypad button.keypad-clear {
+    grid-column: 1 / -1;
+    min-height: 38px;
+    font-size: 13px;
+    color: var(--text-secondary);
   }
 
   /* Desktop >= 1280px: 3 columns + comfortable vertical cards on tall displays */
@@ -5567,6 +5736,47 @@
 
     .ticket-bottom .fiar {
       min-height: 34px;
+    }
+
+    html[data-input-mode="touch"] .topbar {
+      padding: 5px 14px;
+    }
+
+    html[data-input-mode="touch"] .topbar button,
+    html[data-input-mode="touch"] .topbar .today-stat,
+    html[data-input-mode="touch"] .pending-center button {
+      min-height: 36px;
+      padding: 4px 10px;
+    }
+
+    html[data-input-mode="touch"] .counter-shortcuts button,
+    html[data-input-mode="touch"] .cash-toolbar button,
+    html[data-input-mode="touch"] .counter-filter-bar button,
+    html[data-input-mode="touch"] .counter-filter-bar summary {
+      min-height: 38px;
+      padding: 5px 10px;
+    }
+
+    html[data-input-mode="touch"] .cash-toolbar .search,
+    html[data-input-mode="touch"] .cash-toolbar .search input {
+      min-height: 38px;
+    }
+
+    html[data-input-mode="touch"] .sale-product-card {
+      min-height: 66px;
+      padding: 6px 10px;
+    }
+
+    html[data-input-mode="touch"] .ticket-tabs button {
+      min-height: 40px;
+    }
+
+    html[data-input-mode="touch"] .ticket-bottom .charge {
+      min-height: 44px;
+    }
+
+    html[data-input-mode="touch"] .ticket-bottom .fiar {
+      min-height: 38px;
     }
   }
 

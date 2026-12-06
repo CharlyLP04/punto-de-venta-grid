@@ -408,3 +408,24 @@ test('cobro en efectivo y diálogo de corte Z',async({page},testInfo)=>{
   await page.waitForTimeout(200);
   await page.screenshot({path:testInfo.outputPath('multicaja-dark.png')});
 });
+
+test('modo táctil: oculta atajos, agranda controles y muestra teclado numérico al cobrar',async({page},testInfo)=>{
+  await login(page,null,'dark','touch');
+  await expect(page.locator('html')).toHaveAttribute('data-input-mode','touch');
+  await expect(page.locator('.kbd-badge').first()).toBeHidden();
+  await expect(page.locator('.bottom-bar')).toContainText('Modo táctil activo');
+  await page.locator('.sale-product-card').first().click();
+  const stepperBox=await page.locator('.stepper button').first().boundingBox();
+  expect(stepperBox?.height).toBeGreaterThanOrEqual(42);
+  await page.getByRole('button',{name:/Cobrar ahora/}).click();
+  const payDialog=page.getByRole('dialog',{name:'Cobrar ticket'});
+  await expect(payDialog).toBeVisible();
+  const keypad=payDialog.getByRole('group',{name:'Teclado numérico táctil'});
+  await expect(keypad).toBeVisible();
+  await keypad.getByRole('button',{name:'1',exact:true}).click();
+  await keypad.getByRole('button',{name:'0',exact:true}).click();
+  await keypad.getByRole('button',{name:'0',exact:true}).click();
+  await expect(payDialog.getByLabel('Efectivo recibido (MXN)')).toHaveValue('100');
+  await page.waitForTimeout(150);
+  await page.screenshot({path:testInfo.outputPath('modal-cobro-touch.png')});
+});
