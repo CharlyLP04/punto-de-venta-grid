@@ -46,7 +46,8 @@
 }
 
 @layer components {
-  :root[data-theme="dark"] .wordmark b {
+  :root[data-theme="dark"] .wordmark b,
+  :root[data-theme="dark"] .summary-toggle-icon {
     color: #ff6b6b;
   }
   @media (max-width: 880px) {
