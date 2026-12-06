@@ -20,7 +20,7 @@ export type Modal = {
   sale?: string;
 };
 
-const categories = ['Todo', 'Bebidas', 'Botanas', 'PanaderÃ­a', 'LÃ¡cteos', 'Abarrotes', 'Granel'];
+const categories = ['Todo', 'Bebidas', 'Botanas', 'Panadería', 'Lácteos', 'Abarrotes', 'Granel'];
 
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -47,7 +47,7 @@ function Dialog({
   error,
   kind,
   returnFocus,
-  eyebrow = 'Grid POS',
+  eyebrow = 'Super Mario Tienda',
 }: {
   children: ReactNode;
   onClose: () => void;
@@ -165,7 +165,7 @@ export default function AppModal({
 
   return (
     <Dialog returnFocus={returnFocus} kind={modal.kind} title={title} busy={busy} error={error} onClose={onClose}>
-      <form onSubmit={onSubmit} key={`${modal.kind}-${modal.product?.id ?? ''}-${modal.customer ?? ''}`}>
+      <form onSubmit={onSubmit} autoComplete="off" key={`${modal.kind}-${modal.product?.id ?? ''}-${modal.customer ?? ''}`}>
         {error && (
           <div className="alert error" role="alert">
             {error}
@@ -195,7 +195,7 @@ export default function AppModal({
         {modal.kind === 'movement' && (
           <>
             <fieldset className="movement-direction">
-              <legend>Movimiento del cajÃ³n</legend>
+              <legend>Movimiento del cajón</legend>
               <label>
                 <input type="radio" name="direction" value="out" defaultChecked />
                 Salida / pago
@@ -207,7 +207,7 @@ export default function AppModal({
             </fieldset>
             <Amount />
             <Field label="Proveedor, motivo y folio">
-              <input name="note" maxLength={200} placeholder="Bimbo Â· Nota 1842" required />
+              <input name="note" maxLength={200} placeholder="Bimbo · Nota 1842" required />
             </Field>
           </>
         )}
@@ -226,10 +226,10 @@ export default function AppModal({
                 required
                 autoFocus={pcMode()}
                 defaultValue={editingCustomer?.name}
-                placeholder="DoÃ±a Mary Â· Casa verde"
+                placeholder="Doña Mary · Casa verde"
               />
             </Field>
-            <Field label="TelÃ©fono">
+            <Field label="Teléfono">
               <input
                 name="phone"
                 defaultValue={editingCustomer?.phone}
@@ -237,17 +237,17 @@ export default function AppModal({
                 maxLength={12}
                 inputMode="numeric"
                 pattern="([0-9]{10}|52[0-9]{10})?"
-                title="10 dÃ­gitos o 52 seguido de 10 dÃ­gitos"
+                title="10 dígitos o 52 seguido de 10 dígitos"
               />
-              <small>Opcional: 10 dÃ­gitos de MÃ©xico, con o sin 52.</small>
+              <small>Opcional: 10 dígitos de México, con o sin 52.</small>
             </Field>
             <Field label="Correo">
               <input name="email" type="email" maxLength={120} defaultValue={editingCustomer?.email} />
             </Field>
-            <Field label="DirecciÃ³n">
+            <Field label="Dirección">
               <input name="address" maxLength={300} defaultValue={editingCustomer?.address} />
             </Field>
-            <Amount label="LÃ­mite de crÃ©dito" defaultValue={String((editingCustomer?.credit_limit ?? 50000) / 100)} />
+            <Amount label="Límite de crédito" defaultValue={String((editingCustomer?.credit_limit ?? 50000) / 100)} />
             <label className="check-row">
               <input name="credit_enabled" type="checkbox" defaultChecked={editingCustomer ? !!editingCustomer.credit_enabled : true} />
               Permitir compras fiadas
@@ -256,14 +256,14 @@ export default function AppModal({
         )}
         {modal.kind === 'product' && (
           <>
-            <Field label="CÃ³digo de barras o cÃ³digo interno">
+            <Field label="Código de barras o código interno">
               <input name="code" defaultValue={modal.product?.code ?? modal.code ?? ''} maxLength={64} required autoFocus={pcMode()} />
             </Field>
             <Field label="Nombre del producto">
               <input name="name" maxLength={120} defaultValue={modal.product?.name ?? ''} required />
             </Field>
             <div className="form-pair">
-              <Field label="CategorÃ­a">
+              <Field label="Categoría">
                 <select name="category" defaultValue={modal.product?.category}>
                   {[...new Set([...categories.slice(1), ...products.map((p) => p.category)])].sort().map((c) => (
                     <option key={c}>{c}</option>
@@ -280,9 +280,9 @@ export default function AppModal({
             <IconPicker product={modal.product} products={products} />
             <ProductPricing product={modal.product} />
             <p className="muted">
-              Los productos nuevos se crean sin existencias. Registra la mercancÃ­a desde Inventario. Solo se puede corregir la unidad antes del primer
-              movimiento y con permiso de conteo. La cantidad numÃ©rica se conserva: confirma si representa piezas o kilos; no se convierte
-              automÃ¡ticamente.
+              Los productos nuevos se crean sin existencias. Registra la mercancía desde Inventario. Solo se puede corregir la unidad antes del primer
+              movimiento y con permiso de conteo. La cantidad numérica se conserva: confirma si representa piezas o kilos; no se convierte
+              automáticamente.
             </p>
           </>
         )}
@@ -297,7 +297,7 @@ export default function AppModal({
         )}
         {(modal.kind === 'discount' || modal.kind === 'refund') && (
           <>
-            <p>{modal.kind === 'discount' ? modal.product?.name : 'Se devolverÃ¡ la venta completa. Indica si la mercancÃ­a puede volver a venderse.'}</p>
+            <p>{modal.kind === 'discount' ? modal.product?.name : 'Se devolverá la venta completa. Indica si la mercancía puede volver a venderse.'}</p>
             <SupervisorApprovalCard
               key={`${modal.kind}-${modal.product?.id ?? modal.sale}`}
               discount={modal.kind === 'discount'}
@@ -311,10 +311,10 @@ export default function AppModal({
             />
             {modal.kind === 'refund' && (
               <label className="field">
-                <span>Destino de toda la mercancÃ­a</span>
+                <span>Destino de toda la mercancía</span>
                 <select name="return_destination" required defaultValue="">
                   <option value="" disabled>
-                    Selecciona despuÃ©s de revisar los productos
+                    Selecciona después de revisar los productos
                   </option>
                   <option value="stock">Regresar a inventario vendible</option>
                   <option value="loss">Registrar como merma, no volver a vender</option>
@@ -324,7 +324,7 @@ export default function AppModal({
             {modal.kind === 'refund' && (
               <label className="check-row">
                 <input name="card_refunded" type="checkbox" />
-                Si hubo tarjeta, transferencia, vale o cheque, ya resolvÃ­ el reembolso externo
+                Si hubo tarjeta, transferencia, vale o cheque, ya resolví el reembolso externo
               </label>
             )}
           </>
@@ -337,7 +337,7 @@ export default function AppModal({
           disabled={busy || (modal.kind === 'credit' && !hasActiveCustomers)}
         >
           {busy
-            ? 'Guardandoâ€¦'
+            ? 'Guardando…'
             : modal.kind === 'pay'
               ? 'Confirmar cobro'
               : modal.kind === 'credit'
@@ -358,8 +358,8 @@ export default function AppModal({
               if (
                 !window.confirm(
                   reactivate
-                    ? `Â¿Reactivar al cliente "${editingCustomer.name}"?`
-                    : `Â¿Archivar al cliente "${editingCustomer.name}"? Se conservarÃ¡ todo su historial de ventas y abonos.`,
+                    ? `¿Reactivar al cliente "${editingCustomer.name}"?`
+                    : `¿Archivar al cliente "${editingCustomer.name}"? Se conservará todo su historial de ventas y abonos.`,
                 )
               ) {
                 return;

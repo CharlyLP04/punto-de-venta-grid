@@ -250,6 +250,7 @@ test('clientes: archivar y reactivar solo para administrador sin perder historia
 });
 
 test('cobro en efectivo, captura de productos y diálogo de corte Z',async({page},testInfo)=>{
+  test.slow();
   await login(page);
   await page.locator('.sale-product-card').first().click();
   await page.getByRole('button',{name:/Cobrar ahora/}).click();
@@ -288,6 +289,32 @@ test('cobro en efectivo, captura de productos y diálogo de corte Z',async({page
   await page.waitForTimeout(250);
   await page.screenshot({path:testInfo.outputPath('productos-dark.png')});
 
+  await page.getByRole('button',{name:/^Filtros/}).click();
+  await expect(page.getByRole('heading',{name:'Filtrar productos'})).toBeVisible();
+  await page.waitForTimeout(200);
+  await page.screenshot({path:testInfo.outputPath('modal-filtros-dark.png')});
+  await page.getByRole('button',{name:'Cerrar filtros'}).click();
+
+  await page.getByRole('button',{name:'Nuevo producto',exact:true}).click();
+  const newProductDialog=page.getByRole('dialog',{name:'Nuevo producto'});
+  await expect(newProductDialog).toBeVisible();
+  await expect(newProductDialog.locator('form')).toHaveAttribute('autocomplete','off');
+  await expect(newProductDialog).not.toContainText(/Ã|Â|â€/);
+  await newProductDialog.getByRole('button',{name:/Insignia de marca/}).click();
+  await page.waitForTimeout(200);
+  await page.screenshot({path:testInfo.outputPath('modal-producto-dark.png')});
+  await newProductDialog.getByRole('button',{name:'Cerrar',exact:true}).click();
+
+  await page.getByRole('button',{name:/Entrada continua/}).click();
+  const restockDialog=page.locator('dialog.continuous-restock');
+  await expect(restockDialog).toBeVisible();
+  const restockBox=await restockDialog.boundingBox();
+  expect(restockBox?.x).toBeGreaterThan(100);
+  expect(restockBox?.y).toBeGreaterThan(50);
+  await page.waitForTimeout(200);
+  await page.screenshot({path:testInfo.outputPath('modal-entrada-continua-dark.png')});
+  await page.getByRole('button',{name:'Cerrar entrada continua'}).click();
+
   await page.getByRole('button',{name:/^Pedidos/}).click();
   await expect(page.getByRole('heading',{name:'Preparar pedido'})).toBeVisible();
   await page.waitForTimeout(200);
@@ -310,6 +337,16 @@ test('cobro en efectivo, captura de productos y diálogo de corte Z',async({page
   await expect(page.locator('.customer')).toHaveCount(2);
   await page.waitForTimeout(250);
   await page.screenshot({path:testInfo.outputPath('clientes-dark.png')});
+
+  await page.getByRole('button',{name:/Agregar cliente/}).click();
+  const customerDialog=page.getByRole('dialog');
+  await expect(customerDialog).toBeVisible();
+  await expect(customerDialog).toContainText('Super Mario Tienda');
+  await expect(customerDialog.locator('form')).toHaveAttribute('autocomplete','off');
+  await expect(customerDialog).not.toContainText(/Ã|Â|â€/);
+  await page.waitForTimeout(200);
+  await page.screenshot({path:testInfo.outputPath('modal-cliente-dark.png')});
+  await customerDialog.getByRole('button',{name:'Cerrar',exact:true}).click();
 
   await page.getByRole('navigation',{name:'Áreas principales'}).getByRole('button',{name:'Ventas',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Tickets de venta'})).toBeVisible();
