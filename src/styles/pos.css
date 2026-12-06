@@ -1875,10 +1875,8 @@
 
   .sale-product-card {
     position: relative;
-    display: grid;
-    grid-template-columns: 52px minmax(0, 1fr);
-    align-items: center;
-    gap: 6px 10px;
+    display: flex;
+    align-items: stretch;
     padding: 10px 12px;
     border-radius: 14px;
     background: var(--bg-surface);
@@ -1886,6 +1884,15 @@
     text-align: left;
     box-shadow: var(--surface-shadow), var(--inset-highlight);
     transition: border-color 140ms ease, transform 120ms ease, box-shadow 140ms ease;
+  }
+
+  .sale-product-inner {
+    width: 100%;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    align-items: center;
+    gap: 6px 10px;
   }
 
   .sale-product-card:disabled:not([data-unavailable="true"]) {
@@ -5247,6 +5254,10 @@
 
   .shell[data-density="compact"] .sale-product-card {
     padding: 7px 9px;
+  }
+
+  .shell[data-density="compact"] .sale-product-inner {
+    grid-template-columns: 42px minmax(0, 1fr);
     gap: 4px 8px;
   }
 
@@ -5438,21 +5449,42 @@
 
   @media (min-width: 1280px) and (min-height: 750px) {
     .shell:not([data-density="compact"]) .product-grid > .sale-product-card {
+      padding: 12px 14px;
+      min-height: 176px;
+    }
+
+    .shell:not([data-density="compact"]) .product-grid > .sale-product-card .sale-product-inner {
       display: flex;
       flex-direction: column;
       align-items: stretch;
-      padding: 12px 14px;
-      gap: 8px;
+      gap: 6px;
+      min-height: 100%;
     }
 
     .shell:not([data-density="compact"]) .product-grid > .sale-product-card .sale-product-face {
       width: 100%;
       height: 76px;
+      flex-shrink: 0;
+    }
+
+    .shell:not([data-density="compact"]) .product-grid > .sale-product-card .sale-product-category,
+    .shell:not([data-density="compact"]) .product-grid > .sale-product-card .sale-product-name {
+      flex-shrink: 0;
     }
 
     .shell:not([data-density="compact"]) .product-grid > .sale-product-card .sale-product-footer {
       margin-top: auto;
       padding-top: 6px;
+      flex-shrink: 0;
+    }
+
+    html[data-input-mode="touch"] .shell:not([data-density="compact"]) .product-grid > .sale-product-card {
+      min-height: 192px;
+      padding: 14px 16px;
+    }
+
+    html[data-input-mode="touch"] .shell:not([data-density="compact"]) .product-grid > .sale-product-card .sale-product-inner {
+      gap: 8px;
     }
   }
 
